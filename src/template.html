@@ -249,6 +249,13 @@ footer button { border: 0; background: none; padding: 0; text-decoration: underl
     <div class="toggle" id="ref-mode" role="group" aria-label="Referencia"><button data-v="all" aria-pressed="true">toda la carrera</button><button data-v="caj" aria-pressed="false">su cajón de salida</button></div>
   </div>
 
+  <section aria-labelledby="h-start" id="start-sec" hidden>
+    <h2 id="h-start">Entre los que salieron a la vez</h2>
+    <p class="lead" id="start-lead"></p>
+    <div class="chart" id="start"></div>
+    <div class="keys" id="start-keys"></div>
+  </section>
+
   <section aria-labelledby="h-climb" id="climb-sec">
     <h2 id="h-climb">Cuánto cayó en las cuestas</h2>
     <p class="lead">No hay cronometraje en lo alto de las cuestas, así que se mide el tramo de 5 km que contiene cada una y cuántos puestos ganó o perdió en él. Por defecto, el ritmo del tramo se compara con el que llevaba hasta llegar a él: si después de la cuesta se pincha, eso no la hace parecer mejor. La raya gris marca lo que cayó la mediana, de toda la carrera o de su cajón según el selector de arriba.</p>
@@ -306,6 +313,7 @@ footer button { border: 0; background: none; padding: 0; text-decoration: underl
     <p>Datos de la clasificación oficial publicada en atletismomadrid.com el 28 de noviembre de 2026: 2.264 llegados a meta, 1.611 hombres y 653 mujeres.</p>
     <p>La clasificación oficial ordena por tiempo de pistola. Aquí los puestos se cuentan por tiempo neto, como en el resto de la página; el puesto oficial aparece aparte en la tabla.</p>
     <p>El cronometraje no tiene pasos intermedios, así que en «Dónde iba cada uno» cada corredor avanza a su ritmo medio de principio a fin. Por eso no hay ritmo por tramo, puestos ganados por tramo ni comparación entre mitades.</p>
+    <p>Los cajones de salida eran voluntarios y la clasificación no dice desde cuál salió cada uno. En su lugar, se agrupa a cada corredor por lo que tardó en cruzar la alfombra de salida tras el pistoletazo (tiempo oficial menos neto), en tramos de 20 s: de 0 a 19 s, de 20 a 39 s, y así hasta los 2:48 del último en cruzarla. El último tramo solo tiene 6 personas.</p>
     <p>El club es el que figura en la clasificación; «Independiente» si no corre con ninguno. Las categorías (Senior y Máster A, B y C) son las de la organización.</p>
   </footer>
 </div>
@@ -334,6 +342,12 @@ const RACES = {
 };
 const RC = RACES[RACE];
 const SPLITS = RAW.meta.pasos !== false, HAS_CAJ = RAW.cajones.length > 0, HAS_GUN = !!RAW.cols.tg;
+// Sin cajones oficiales (Carabanchel), el «cajón» es el tramo de GRP segundos en que cruzó la salida tras el pistoletazo
+const GRP = RAW.meta.grupo_s || 0;
+if (GRP) {
+  document.querySelector("#ref-mode button[data-v=caj]").textContent = `quienes salieron a la vez (${GRP} s)`;
+  document.getElementById("start-sec").hidden = false;
+}
 if (RACE !== "behobia") {
   document.title = RC.doc;
   document.getElementById("h1").innerHTML = `${RC.h1}<small>${RC.sub}</small>`;
@@ -369,6 +383,16 @@ const cpTimes = i => [C.t5[i] || 0, C.t10[i] || 0, C.t15[i] || 0, C.t[i]];
 const CAJONES = RAW.cajones;   // [{desde, prevista, real}]
 const CAJ = Int8Array.from(C.cj);
 const cajLabel = g => `cajón ${g} (salida ${CAJONES[g - 1].real})`;
+const grpSpan = g => `+${ms(CAJONES[g - 1].desde)} a +${ms(CAJONES[g - 1].hasta)}`;
+// «de los N …»: a quiénes se refiere una población de uno o varios cajones / tramos de salida
+const grpOf = gs => GRP
+  ? (gs.length > 1 ? `que cruzaron la salida en los tramos ${gs.map(grpSpan).join(", ")}` : `que cruzaron la salida entre ${grpSpan(gs[0]).replace(" a ", " y ")}`)
+  : (gs.length > 1 ? "de los cajones " + gs.join(", ") : "del cajón " + gs[0]);
+let grpCache;
+const grpStats = () => grpCache || (grpCache = CAJONES.map((c, k) => {
+  const ts = order.filter(i => CAJ[i] === k + 1).map(i => C.t[i]), q = p => ts.length ? ts[Math.round(p * (ts.length - 1))] : 0;   // order va por tiempo
+  return { g: k + 1, lo: c.desde, hi: c.hasta, n: ts.length, best: ts[0] || 0, p10: q(.1), p25: q(.25), med: ts.length ? median(ts) : 0, p75: q(.75), p90: q(.9) };
+}));
 const rankCaj = new Int32Array(N), cntCaj = new Int32Array(CAJONES.length + 1);
 order.forEach(i => rankCaj[i] = ++cntCaj[CAJ[i]]);
 const rankCPc = {};
@@ -548,7 +572,7 @@ function render(resetClock) {
   $("pace-col").hidden = $("ab-box").hidden = !SPLITS; $("two").classList.toggle("one", !SPLITS);
   const ref = refRunner();
   if (resetClock && ref) T = C.t[ref.i];
-  renderRoad(); renderClimbs(); renderGains(); renderFade(); renderTable(); renderPace(); renderDist(); renderAb();
+  renderRoad(); renderStart(); renderClimbs(); renderGains(); renderFade(); renderTable(); renderPace(); renderDist(); renderAb();
 }
 
 // ---------- la carretera ----------
@@ -614,7 +638,7 @@ function renderRoad() {
   const rows = sel.map(r => {
     const i = r.i, d = document.createElement("div"); d.className = "lane";
     d.innerHTML = `<div class="who"><i class="sw" style="background:${col(r)}"></i><span class="d num">${C.d[i]}</span><span class="nm">${esc(title(C.n[i]))}</span><span class="ft">${valid(i) ? hms(C.t[i]) : retired(i) ? "retirado" : "sin tiempo"}</span>
-      <span class="meta">${esc(title(GCATS[C.g[i]]))}, ${esc(title(TOWNS[C.o[i]]))}${HAS_CAJ ? `, cajón ${CAJ[i]}` : ""}${valid(i) ? `, puesto ${n0(rankAll[i])}` : ""}</span>
+      <span class="meta">${esc(title(GCATS[C.g[i]]))}, ${esc(title(TOWNS[C.o[i]]))}${GRP ? `, salió a +${ms(C.st[i])}` : HAS_CAJ ? `, cajón ${CAJ[i]}` : ""}${valid(i) ? `, puesto ${n0(rankAll[i])}` : ""}</span>
       <button class="rm" data-rm="${i}">Quitar de la comparación</button></div><div class="rd"></div>`;
     lanes.appendChild(d); return { r, host: d.querySelector(".rd") };
   });
@@ -657,19 +681,23 @@ function renderTable() {
   const rows = [
     ["g", "Quién"],
     ["Categoría", i => [title(GCATS[C.g[i]]), null]],
-    [RC.origin, i => [HAS_CAJ ? `${title(TOWNS[C.o[i]])} (${PROVS[C.p[i]]})` : title(TOWNS[C.o[i]]), null]],
+    [RC.origin, i => [PROVS.length > 1 ? `${title(TOWNS[C.o[i]])} (${PROVS[C.p[i]]})` : title(TOWNS[C.o[i]]), null]],
     ...(C.y ? [["Año de nacimiento", i => [String(C.y[i]), null]]] : []),
-    ...(HAS_CAJ ? [["Cajón de salida", i => [`${CAJ[i]} (salida ${CAJONES[CAJ[i] - 1].real})`, null]],
+    ...(GRP ? [["Cruzó la salida tras el pistoletazo", i => [`+${ms(C.st[i])}`, null]],
+      [`Tramo de salida (${GRP} s) y cuántos`, i => [`${grpSpan(CAJ[i])} (${n0(cntCaj[CAJ[i]])})`, null]]] : []),
+    ...(HAS_CAJ && !GRP ? [["Cajón de salida", i => [`${CAJ[i]} (salida ${CAJONES[CAJ[i] - 1].real})`, null]],
       ["Cruzó la salida a las", i => [C.st[i] ? hms(C.st[i]) : "–", null]]] : []),
     ["g", "Resultado"],
-    ...(HAS_GUN ? [["Tiempo oficial (pistola)", i => [fmt(C.tg[i]), C.tg[i] || null]],
-      ["Tardó en cruzar la salida", i => [C.tg[i] ? ms(C.st[i]) : "–", null]]] : []),
+    ...(HAS_GUN ? [["Tiempo oficial (pistola)", i => [fmt(C.tg[i]), C.tg[i] || null]]] : []),
     ["Tiempo neto", i => [valid(i) ? fmt(C.t[i]) : retired(i) ? retLabel(i).replace(/^r/, "R") : "–", C.t[i] || null]],
     ["Ritmo medio", i => [valid(i) ? ms(C.t[i] / KM) + " min/km" : "–", C.t[i] || null]],
     [HAS_GUN ? "Puesto en la general (neto)" : "Puesto en la general", i => [rankAll[i] ? `${n0(rankAll[i])} de ${n0(order.length)}` : "–", rankAll[i] || null]],
     ["Puesto por sexo", i => [rankSex[i] ? `${n0(rankSex[i])} de ${n0(cntSex[C.s[i]])}` : "–", null]],
     ["Puesto en su categoría", i => [rankCat[i] ? `${n0(rankCat[i])} de ${n0(catTot(i))}` : "–", null]],
-    ...(HAS_CAJ ? [["Puesto en su cajón", i => [rankCaj[i] ? `${n0(rankCaj[i])} de ${n0(cntCaj[CAJ[i]])}` : "–", null]]] : []),
+    ...(HAS_CAJ ? [[GRP ? "Puesto entre quienes salieron a la vez" : "Puesto en su cajón", i => [rankCaj[i] ? `${n0(rankCaj[i])} de ${n0(cntCaj[CAJ[i]])}` : "–", null]]] : []),
+    ...(GRP ? [["Mediana de quienes salieron a la vez", i => [hms(grpStats()[CAJ[i] - 1].med), null]],
+      ["Frente a esa mediana", i => { if (!valid(i)) return ["–", null]; const d = C.t[i] - grpStats()[CAJ[i] - 1].med; return [signed(d), d]; }],
+      ["De quienes salieron a la vez, llegó detrás", i => [rankCaj[i] ? pct(better(rankCaj[i], cntCaj[CAJ[i]])) : "–", rankCaj[i] ? -better(rankCaj[i], cntCaj[CAJ[i]]) : null]]] : []),
     ...(HAS_GUN ? [["Puesto oficial (pistola)", i => [C.pos[i] ? `${n0(C.pos[i])} de ${n0(N)}` : "–", C.pos[i] || null]],
       ["Puesto oficial en su categoría", i => [C.pc[i] ? `${n0(C.pc[i])} de ${n0(catTot(i))}` : "–", null]]] : []),
     ["De la general, llegó detrás", i => [rankAll[i] ? pct(better(rankAll[i], order.length)) : "–", rankAll[i] ? -better(rankAll[i], order.length) : null]],
@@ -851,7 +879,7 @@ function renderDist() {
   const lo = Math.floor(Math.min(ts[0], ...sel.filter(r => valid(r.i)).map(r => C.t[r.i])) / 600) * 600, hi = Math.ceil(Math.max(ts[Math.floor(ts.length * .999)], ...sel.filter(r => valid(r.i)).map(r => C.t[r.i])) / 600) * 600, nb = Math.ceil((hi - lo) / B), cnt = new Array(nb).fill(0);
   for (const t of ts) { const b = Math.floor((t - lo) / B); if (b >= 0 && b < nb) cnt[b]++; }
   const showing = sel.filter(r => valid(r.i)).sort((a, b) => C.t[a.i] - C.t[b.i]);
-  $("dist-lead").textContent = (cajs.length ? `Cuántos llegaron cada 2 minutos, de los ${n0(ts.length)} ${cajs.length > 1 ? "de los cajones " + cajs.join(", ") : "del cajón " + cajs[0]}.` : `Cuántos llegaron en cada minuto, de los ${n0(ts.length)} con tiempo válido.`) + (showing.length ? " Cada raya vertical es una persona de la comparación." : "");
+  $("dist-lead").textContent = (cajs.length ? `Cuántos llegaron cada 2 minutos, de los ${n0(ts.length)} ${grpOf(cajs)}.` : `Cuántos llegaron en cada minuto, de los ${n0(ts.length)} con tiempo válido.`) + (showing.length ? " Cada raya vertical es una persona de la comparación." : "");
   const top = m.t + showing.length * 17, Hh = 280 + showing.length * 17, svg = svgIn(host, W, Hh);
   const ymax = Math.max(...cnt) * 1.05;
   const x = t => m.l + (t - lo) / (hi - lo) * (W - m.l - m.r), y = v => Hh - m.b - v / ymax * (Hh - top - m.b);
@@ -874,6 +902,39 @@ function renderDist() {
     let cum = 0; for (let k = 0; k < b; k++) cum += cnt[k];
     return `<div class="t">De ${hms(lo + b * B)} a ${hms(lo + (b + 1) * B)}</div>` + row("Llegaron", n0(cnt[b])) + row("Llegaron antes", pct(cum / ts.length));
   }, () => cross.style.display = "none");
+}
+
+// ---------- entre los que salieron a la vez (tramos de GRP s) ----------
+function renderStart() {
+  if (!GRP) return;
+  const host = $("start"), W = widthOf(host), narrow = W < 620, S = grpStats(), big = S.filter(s => s.n >= 30), a = big[0], z = big[big.length - 1];
+  const sels = sel.filter(r => valid(r.i)), mine = new Set(sels.map(r => CAJ[r.i]));
+  $("start-lead").textContent = `Cada fila junta a quienes cruzaron la alfombra de salida en el mismo tramo de ${GRP} s tras el pistoletazo. Como el cajón lo elegía cada uno, el orden de salida ya separa por nivel: la mediana pasa de ${ms(a.med)} entre los que salieron en los primeros ${GRP} s a ${ms(z.med)} entre los que tardaron de ${ms(z.lo)} a ${ms(z.hi)}. La caja va del 25 % al 75 % de cada tramo, la línea fina del 10 % al 90 %, y la raya es la mediana.` + (sels.length ? " Cada punto es una persona de la comparación, en la fila de su tramo." : "");
+  const lab = narrow ? 0 : 170, right = narrow ? 26 : 130, rowH = narrow ? 50 : 34, top = 6, axisH = 26;
+  const vals = S.flatMap(s => [s.p10, s.p90]).concat(sels.map(r => C.t[r.i])), step = narrow ? 900 : 300;
+  const lo = Math.floor(Math.min(...vals) / 300) * 300, hi = Math.ceil(Math.max(...vals) / 300) * 300;
+  const H = top + S.length * rowH + axisH, svg = svgIn(host, W, H), x = t => lab + (t - lo) / (hi - lo) * (W - lab - right);
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) { el("line", { x1: x(t), x2: x(t), y1: top, y2: H - axisH, class: "grid" }, svg); el("text", { x: x(t), y: H - 6, "text-anchor": "middle", text: ms(t) }, svg); }
+  S.forEach((s, k) => {
+    const y0 = top + k * rowH, cy = y0 + (narrow ? 34 : rowH / 2), on = mine.has(s.g), cnt = `${n0(s.n)} ${s.n === 1 ? "persona" : "personas"}`;
+    if (on) el("rect", { x: 0, y: y0 + 1, width: W, height: rowH - 2, rx: 2, style: "fill:color-mix(in srgb, var(--ink) 6%, transparent)" }, svg);
+    if (narrow) el("text", { x: 2, y: y0 + 16, class: on ? "who" : "lbl", text: `${grpSpan(s.g)} · ${cnt} · mediana ${ms(s.med)}` }, svg);
+    else {
+      el("text", { x: 8, y: cy + 4, class: on ? "who" : "lbl", text: grpSpan(s.g) }, svg);
+      el("text", { x: lab - 14, y: cy + 4, "text-anchor": "end", text: n0(s.n) }, svg);
+      el("text", { x: W - right + 12, y: cy + 4, class: on ? "who" : "lbl", text: `mediana ${ms(s.med)}` }, svg);
+    }
+    el("line", { x1: x(s.p10), x2: x(s.p90), y1: cy, y2: cy, style: "stroke:var(--ink-3);stroke-width:1.5" }, svg);
+    el("rect", { x: x(s.p25), y: cy - 7, width: Math.max(1, x(s.p75) - x(s.p25)), height: 14, rx: 2, style: "fill:color-mix(in srgb, var(--ink) 24%, transparent)" }, svg);
+    el("line", { x1: x(s.med), x2: x(s.med), y1: cy - 10, y2: cy + 10, style: "stroke:var(--ink);stroke-width:2.5" }, svg);
+    const here = sels.filter(r => CAJ[r.i] === s.g);
+    here.forEach(r => el("circle", { cx: x(C.t[r.i]), cy, r: 6, style: `fill:${col(r)};stroke:var(--bg);stroke-width:2` }, svg));
+    const hit = el("rect", { x: 0, y: y0, width: W, height: rowH, fill: "transparent" }, svg);
+    hover(hit, () => `<div class="t">Cruzaron la salida de ${grpSpan(s.g)}</div>` + row("Personas", n0(s.n)) + row("El más rápido", hms(s.best)) + row("El 25 % bajó de", hms(s.p25)) + row("Mediana", hms(s.med)) + row("El 75 % bajó de", hms(s.p75))
+      + here.map(r => row(first(r.i), `${hms(C.t[r.i])} · ${n0(rankCaj[r.i])}º`, col(r))).join(""));
+  });
+  $("start-keys").innerHTML = sels.map(r => { const i = r.i, st = S[CAJ[i] - 1], d = C.t[i] - st.med;
+    return `<span><i style="background:${col(r)}"></i>${esc(first(i))}: salió a +${ms(C.st[i])}, ${n0(rankCaj[i])}º de ${n0(st.n)} en su tramo, ${d < 0 ? ms(d) + " más rápido" : d > 0 ? ms(d) + " más lento" : "igual"} que su mediana</span>`; }).join("");
 }
 
 // ---------- cuestas ----------
@@ -971,7 +1032,7 @@ async function storyBlob() {
     font(650, 38); text(fit(title(C.n[i]), W - 2 * P - 44 - tw - 24), P + 44, y, K.ink);
     const st = CLIMBS.map((cl, ci) => climbStats(i, ci));
     const sg = v => `${v >= 0 ? "+" : "−"}${Math.round(Math.abs(v))}`;
-    const l2 = valid(i) ? `Puesto ${n0(rankAll[i])} · ${HAS_CAJ ? `cajón ${CAJ[i]}` : title(GCATS[C.g[i]])} · ${ms(C.t[i] / KM)} min/km${roomy ? "" : st[0] ? ` · Miracruz ${sg(st[2].d)} s/km` : ""}` : retired(i) ? retLabel(i).replace(/^r/, "R") + (lastCpT(i) ? ` (pasó a ${hms(lastCpT(i))})` : "") : "Sin tiempo válido";
+    const l2 = valid(i) ? `Puesto ${n0(rankAll[i])} · ${HAS_CAJ && !GRP ? `cajón ${CAJ[i]}` : title(GCATS[C.g[i]])} · ${ms(C.t[i] / KM)} min/km${GRP ? ` · salió a +${ms(C.st[i])}` : ""}${roomy ? "" : st[0] ? ` · Miracruz ${sg(st[2].d)} s/km` : ""}` : retired(i) ? retLabel(i).replace(/^r/, "R") + (lastCpT(i) ? ` (pasó a ${hms(lastCpT(i))})` : "") : "Sin tiempo válido";
     font(400, 28); text(fit(l2, W - 2 * P - 44), P + 44, y + 42, K.ink2);
     if (roomy && st[0]) text(fit(`Cuestas: ${["Gaintx.", "Kaputx.", "Miracruz"].map((n, ci) => `${n} ${sg(st[ci].d)}`).join(" · ")} s/km`, W - 2 * P - 44), P + 44, y + 82, K.ink2);
     y += rowH;
@@ -990,7 +1051,7 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   font(600, 30, true); text(RC.storyHead, P, 290, K.ink2);
   g.fillStyle = c; g.fillRect(P, 318, 30, 30);
   font(800, 64, true); text(fit(title(C.n[i]), W - 2 * P - 46), P + 46, 350, K.ink);
-  font(400, 28); text(fit(`Dorsal ${C.d[i]} · ${title(GCATS[C.g[i]])} · ${title(TOWNS[C.o[i]])}${HAS_CAJ ? ` · cajón ${CAJ[i]}` : ""}`, W - 2 * P), P, 396, K.ink2);
+  font(400, 28); text(fit(`Dorsal ${C.d[i]} · ${title(GCATS[C.g[i]])} · ${title(TOWNS[C.o[i]])}${GRP ? ` · salió a +${ms(C.st[i])}` : HAS_CAJ ? ` · cajón ${CAJ[i]}` : ""}`, W - 2 * P), P, 396, K.ink2);
   if (!ok && retired(i)) {   // ficha de retirado: hasta dónde llegó
     font(800, 150, true); text("Retirado", P - 4, 580, K.ink);
     font(400, 32); text(lastCp(i) ? `Último paso registrado: km ${lastCp(i)}, a ${hms(lastCpT(i))}` : "Cruzó la salida pero no llegó al km 5", P, 640, K.ink2);
@@ -1009,7 +1070,7 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   }
   if (!ok) { font(700, 120, true); text("Sin tiempo válido", P, 600, K.ink); font(400, 28); text("No figura con tiempo en la clasificación oficial.", P, 650, K.ink2); return footer(1650); }
   // tiempo y puestos
-  const stats = [[n0(rankAll[i]), `de ${n0(order.length)}, general`], [n0(rankSex[i]), `de ${n0(cntSex[C.s[i]])}, ${C.s[i] ? "mujeres" : "hombres"}`], [n0(rankCat[i]), `de ${n0(catTot)}, ${title(GCATS[C.g[i]])}`], ...(HAS_CAJ ? [[n0(rankCaj[i]), `de ${n0(cntCaj[CAJ[i]])}, cajón ${CAJ[i]}`]] : [])];
+  const stats = [[n0(rankAll[i]), `de ${n0(order.length)}, general`], [n0(rankSex[i]), `de ${n0(cntSex[C.s[i]])}, ${C.s[i] ? "mujeres" : "hombres"}`], [n0(rankCat[i]), `de ${n0(catTot)}, ${title(GCATS[C.g[i]])}`], ...(HAS_CAJ ? [[n0(rankCaj[i]), `de ${n0(cntCaj[CAJ[i]])}, ${GRP ? "salieron a la vez" : "cajón " + CAJ[i]}`]] : [])];
   const rowW = ([v, l]) => { font(750, 46, true); const a = g.measureText(v + "º").width; font(400, 24); return a + 12 + g.measureText(l).width; };
   const need = Math.max(...stats.map(rowW));
   let tsz = 190, tw; do { font(800, tsz, true); tw = g.measureText(hms(C.t[i])).width; if (P + tw + 40 + need <= W - P) break; tsz -= 6; } while (tsz > 120);
@@ -1021,20 +1082,21 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   });
   if (!SPLITS) {   // sin pasos intermedios: resultado oficial y dónde queda entre todos y en su categoría
     rule(684); label("Clasificación oficial", 730);
-    [["Tiempo oficial", HAS_GUN ? hms(C.tg[i]) : "–"], ["Tiempo neto", hms(C.t[i])], ["Hasta cruzar la salida", HAS_GUN ? ms(C.st[i]) : "–"], ["Puesto oficial", C.pos[i] ? n0(C.pos[i]) + "º" : "–"]]
+    [["Tiempo oficial", HAS_GUN ? hms(C.tg[i]) : "–"], ["Tiempo neto", hms(C.t[i])], ["Cruzó la salida", HAS_GUN ? "+" + ms(C.st[i]) : "–"], ["Puesto oficial", C.pos[i] ? n0(C.pos[i]) + "º" : "–"]]
       .forEach(([l, v], k) => { const x = P + k * (W - 2 * P) / 4; font(400, 22); text(l, x, 776, K.ink3); font(650, 40, true); text(v, x, 822, K.ink); });
     const hist = (pop, rk, y0, head) => {
       rule(y0); label(head, y0 + 46); font(400, 20); text(`llegó por delante del ${(v => pct(v, v > .99 && v < 1 ? 1 : 0))(better(rk, pop.length))}`, W - P, y0 + 46, K.ink3, "right");
       const ts = pop.map(j => C.t[j]), B = pop.length > 1000 ? 60 : 120, lo = Math.floor(Math.min(ts[0], C.t[i]) / 600) * 600, hi = Math.ceil(Math.max(ts[Math.floor(ts.length * .995)], C.t[i]) / 600) * 600, nb = Math.ceil((hi - lo) / B), cnt = new Array(nb).fill(0);
       for (const t of ts) { const b = Math.floor((t - lo) / B); if (b >= 0 && b < nb) cnt[b]++; }
-      const hx = t => P + (t - lo) / (hi - lo) * (W - 2 * P), hTop = y0 + 80, hBase = y0 + 260, mx = Math.max(...cnt);
+      const hx = t => P + (t - lo) / (hi - lo) * (W - 2 * P), hTop = y0 + 70, hBase = y0 + (GRP ? 190 : 260), mx = Math.max(...cnt);
       g.fillStyle = K.ink3; g.globalAlpha = .35; g.beginPath(); g.moveTo(hx(lo), hBase); cnt.forEach((v, b) => g.lineTo(hx(lo + (b + .5) * B), hBase - v / mx * (hBase - hTop))); g.lineTo(hx(hi), hBase); g.closePath(); g.fill(); g.globalAlpha = 1;
       g.fillStyle = c; g.fillRect(hx(C.t[i]) - 2, hTop - 6, 4, hBase - hTop + 6);
       font(400, 20); for (let t = Math.ceil(lo / 900) * 900; t <= hi; t += 900) text(hm(t), hx(t), hBase + 28, K.ink3, "center");
     };
-    hist(order, rankAll[i], 880, "Entre todos los que llegaron");
-    const catPop = order.filter(j => C.g[j] === C.g[i] && C.s[j] === C.s[i]);
-    hist(catPop, rankCat[i], 1230, `Entre ${n0(catPop.length)} de ${title(GCATS[C.g[i]])}`);
+    const catPop = order.filter(j => C.g[j] === C.g[i] && C.s[j] === C.s[i]), gap = GRP ? 240 : 350;
+    hist(order, rankAll[i], 870, "Entre todos los que llegaron");
+    hist(catPop, rankCat[i], 870 + gap, `Entre ${n0(catPop.length)} de ${title(GCATS[C.g[i]])}`);
+    if (GRP) { const gp = order.filter(j => CAJ[j] === CAJ[i]); hist(gp, rankCaj[i], 870 + 2 * gap, `Entre ${n0(gp.length)} que salieron a la vez (${grpSpan(CAJ[i])})`); }
     return footer(1666);
   }
   // perfil con su ritmo por tramo y su paso estimado por los altos

@@ -1,9 +1,13 @@
 """data/carabanchel10k.csv -> data/carabanchel10k.json, en el mismo formato columnar que data/dashboard.json.
 
-Sin pasos intermedios ni cajones: t5/t10/t15 van a 0 y todos comparten el «cajón» 0.
+Sin pasos intermedios: t5/t10/t15 van a 0. Los cajones de la salida eran voluntarios y no constan, así que
+se agrupa a los corredores por lo que tardaron en cruzar la alfombra tras el pistoletazo, en tramos de 20 s
+(grupo 1: de 0 a 19 s, grupo 2: de 20 a 39 s...). Ese grupo va en «cj», donde la Behobia lleva el cajón.
 En el campo de procedencia (towns) va el club, que es lo que trae la clasificación.
 """
 import csv, json
+
+GRUPO = 20   # segundos de cada tramo de salida
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,18 +36,22 @@ def main():
         cols["o"].append(clubs.index(club))
         cols["p"].append(0); cols["a"].append(0)
         cols["t"].append(tn)
-        for k in ("t5", "t10", "t15", "ab", "cj"):
+        for k in ("t5", "t10", "t15", "ab"):
             cols[k].append(0)
         cols["st"].append(tg - tn)            # segundos que tardó en cruzar la salida tras el pistoletazo
+        cols["cj"].append((tg - tn) // GRUPO + 1)
         cols["tg"].append(tg)                 # tiempo oficial (de pistola)
         cols["pos"].append(int(r["pos"]))     # puesto oficial, por tiempo de pistola
         cols["pc"].append(int(r["pos_cat"]))  # puesto oficial en su categoría
         cols["y"].append(int(r["ano"]))       # año de nacimiento
-    out = {"cajones": [], "meta": {"carrera": "carabanchel", "nombre": "10K de Carabanchel 2026", "fecha": "2026-11-28",
-                                   "distancia_km": 10, "pasos": False,
+    top = max(cols["st"])
+    grupos = [{"desde": g * GRUPO, "hasta": min(g * GRUPO + GRUPO - 1, top)} for g in range(top // GRUPO + 1)]
+    out = {"cajones": grupos, "meta": {"carrera": "carabanchel", "nombre": "10K de Carabanchel 2026", "fecha": "2026-11-28",
+                                   "distancia_km": 10, "pasos": False, "grupo_s": GRUPO,
                                    "fuente": "atletismomadrid.com (clasificación oficial)"},
            "cats": gcats, "gcats": gcats, "towns": clubs, "provs": [""], "ccaas": [""], "cols": cols}
     (ROOT / "data/carabanchel10k.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(len(rows), "corredores,", len(clubs), "clubes")
+    print(len(rows), "corredores,", len(clubs), "clubes,", len(grupos), "grupos de salida de", GRUPO, "s:",
+          [sum(1 for c in cols["cj"] if c == g + 1) for g in range(len(grupos))])
 
 main()

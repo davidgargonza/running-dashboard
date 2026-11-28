@@ -8,7 +8,7 @@ Busca por nombre o dorsal y compara hasta 6 corredores: dónde iba cada uno en c
 Un selector arriba cambia de carrera:
 
 - **Behobia – San Sebastián** (8/11/2026), la de siempre: `index.html` o `index.html#d=25,1`.
-- **10K de Carabanchel «Del Alto al Bajo»** (28/11/2026): `index.html#c=carabanchel` (y `&d=1853,2451` para los dorsales). Su clasificación no tiene pasos intermedios ni cajones, así que se ocultan las cuestas, los puestos por tramo, la segunda mitad, el ritmo por tramo y los retirados; en la carretera cada uno avanza a su ritmo medio. La tabla añade el tiempo y el puesto oficiales (de pistola), el club y el año de nacimiento.
+- **10K de Carabanchel «Del Alto al Bajo»** (28/11/2026): `index.html#c=carabanchel` (y `&d=1853,2451` para los dorsales). Su clasificación no tiene pasos intermedios ni cajones, así que se ocultan las cuestas, los puestos por tramo, la segunda mitad, el ritmo por tramo y los retirados; en la carretera cada uno avanza a su ritmo medio. La tabla añade el tiempo y el puesto oficiales (de pistola), el club y el año de nacimiento. Como los cajones eran voluntarios y no constan, se agrupa a cada uno por lo que tardó en cruzar la alfombra tras el pistoletazo, en tramos de 20 s: la sección «Entre los que salieron a la vez» compara esos tramos, y el selector «quienes salieron a la vez» cuenta puestos, medianas y percentiles solo dentro del tramo de cada uno.
 
 
 Datos: clasificación oficial de clasificacion.behobia-sansebastian.com (8/11/2026; la organización aún la marca como provisional). 10K de Carabanchel: PDF de la clasificación oficial publicado en atletismomadrid.com (copia en `data/carabanchel10k_2026.pdf`).
