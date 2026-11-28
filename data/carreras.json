@@ -1,0 +1,85 @@
+{
+ "base": "https://davidgargonza.github.io/running-dashboard/",
+ "carreras": [
+  {
+   "id": "behobia",
+   "path": "",
+   "datos": "dashboard.json",
+   "perfil": "perfil.json",
+   "boton": "Behobia · 8 nov",
+   "titulo": "Behobia – San Sebastián 2026 · Compara tiempos y splits",
+   "h1": "Behobia – San Sebastián 2026",
+   "sub": "Tiempos y splits de la 61ª edición, corredor a corredor",
+   "intro": "Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto, como si hubieran salido a la vez.",
+   "buscar": "Nombre, apellidos o dorsal",
+   "og_title": "Behobia – San Sebastián 2026 · Compara corredores",
+   "og_description": "Dónde iba cada uno en cada kilómetro, cuánto cayó en Gaintxurizketa y Miracruz, y sus tiempos de paso.",
+   "og_alt": "Perfil del recorrido de Behobia a Donostia con el ganador en meta y la ganadora en el km 17,8",
+   "description": "Compara hasta seis corredores de la Behobia – San Sebastián 2026: dónde iba cada uno en cada kilómetro, tiempos de paso y ritmo por tramo.",
+   "from": "Behobia",
+   "to": "Donostia",
+   "origin": "Procedencia",
+   "slug": "behobia-2026",
+   "story": [
+    "Behobia –",
+    "San Sebastián 2026"
+   ],
+   "storyHead": "Behobia – San Sebastián 2026",
+   "src": "clasificación oficial, 8/11/2026",
+   "note": "Perfil del recorrido: 192 m de desnivel positivo en 20 km.",
+   "altos": [
+    {
+     "km": 7.3,
+     "n": "Gaintxurizketa"
+    },
+    {
+     "km": 13.0,
+     "n": "Kaputxinoak"
+    },
+    {
+     "km": 16.8,
+     "n": "Miracruz"
+    }
+   ],
+   "pie": [
+    "Datos de la clasificación oficial de clasificacion.behobia-sansebastian.com, descargada el 8 de noviembre de 2026. La organización aún la marca como provisional, así que puede cambiar. La hora de cruce de la salida sale de la clasificación en directo.",
+    "Los cajones son los 19 grupos de salida del dossier oficial. A cada corredor le corresponde uno por su dorsal, pero unos 4.100 salieron desde un cajón posterior: si alguien cruzó la alfombra fuera de la ventana de su cajón, se le asigna el que ya se había abierto en ese momento. La hora de salida de cada cajón es la real, cuando empezó a cruzar la alfombra (los últimos salieron unos 5 minutos después de lo previsto).",
+    "El perfil está digitalizado del dossier técnico oficial de 2026 (página 11). Sale un desnivel positivo de 193 m frente a los 192 m oficiales, y el punto más alto, 80 m en el km 7,3, coincide con el dato oficial.",
+    "Los puestos se cuentan entre los 26.036 clasificados con tiempo. Los 221 que cruzaron la salida sin llegar a meta aparecen como retirados, con los pasos que registraron; el resto de no clasificados, sin tiempo. La provincia sale de cruzar el municipio con el listado del INE."
+   ]
+  },
+  {
+   "id": "carabanchel",
+   "path": "carabanchel/",
+   "datos": "carabanchel10k.json",
+   "boton": "10K Carabanchel · 28 nov",
+   "titulo": "10K de Carabanchel 2026 · Compara tiempos",
+   "h1": "10K de Carabanchel 2026",
+   "sub": "«Del Alto al Bajo», 28 de noviembre, corredor a corredor",
+   "intro": "Busca a quien quieras por nombre, dorsal o club y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto. No hay pasos intermedios, así que se supone que cada uno llevó su ritmo medio toda la carrera.",
+   "buscar": "Nombre, apellidos, dorsal o club",
+   "og_title": "10K de Carabanchel 2026 · Compara corredores",
+   "og_description": "Tiempos, puestos y cómo quedó cada uno entre los que salieron a la vez. 2.264 llegados.",
+   "og_alt": "Distribución de tiempos del 10K de Carabanchel según cuándo cruzó cada corredor la salida",
+   "description": "Compara hasta seis corredores del 10K de Carabanchel 2026: tiempos, puestos y cómo quedó cada uno entre los que salieron a la vez.",
+   "from": "Salida",
+   "to": "Meta",
+   "origin": "Club",
+   "slug": "carabanchel-10k-2026",
+   "story": [
+    "10K de",
+    "Carabanchel 2026"
+   ],
+   "storyHead": "10K de Carabanchel 2026",
+   "src": "clasificación oficial, 28/11/2026",
+   "note": "10 km, de Carabanchel Alto a Carabanchel Bajo. Sin pasos intermedios: cada punto avanza a su ritmo medio.",
+   "pie": [
+    "Datos de la clasificación oficial publicada en atletismomadrid.com el 28 de noviembre de 2026: 2.264 llegados a meta, 1.611 hombres y 653 mujeres.",
+    "La clasificación oficial ordena por tiempo de pistola. Aquí los puestos se cuentan por tiempo neto, como en el resto de la página; el puesto oficial aparece aparte en la tabla.",
+    "El cronometraje no tiene pasos intermedios, así que en «Dónde iba cada uno» cada corredor avanza a su ritmo medio de principio a fin. Por eso no hay ritmo por tramo, puestos ganados por tramo ni comparación entre mitades.",
+    "Los cajones de salida eran voluntarios y la clasificación no dice desde cuál salió cada uno. En su lugar, se agrupa a cada corredor por lo que tardó en cruzar la alfombra de salida tras el pistoletazo (tiempo oficial menos neto), en tramos de 20 s: de 0 a 19 s, de 20 a 39 s, y así hasta los 2:48 del último en cruzarla. El último tramo solo tiene 6 personas.",
+    "El club es el que figura en la clasificación; «Independiente» si no corre con ninguno. Las categorías (Senior y Máster A, B y C) son las de la organización."
+   ]
+  }
+ ]
+}

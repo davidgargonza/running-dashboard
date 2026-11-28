@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Behobia – San Sebastián 2026 · Compara tiempos y splits</title>
+<title>%%TITULO%%</title>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:url" content="https://davidgargonza.github.io/behobia-dashboard/">
-<meta property="og:title" content="Behobia – San Sebastián 2026 · Compara corredores">
-<meta property="og:description" content="Dónde iba cada uno en cada kilómetro, cuánto cayó en Gaintxurizketa y Miracruz, y sus tiempos de paso.">
-<meta property="og:image" content="https://davidgargonza.github.io/behobia-dashboard/og.png">
+<meta property="og:url" content="%%OG_URL%%">
+<meta property="og:title" content="%%OG_TITLE%%">
+<meta property="og:description" content="%%OG_DESCRIPTION%%">
+<meta property="og:image" content="%%OG_IMAGE%%">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Perfil del recorrido de Behobia a Donostia con el ganador en meta y la ganadora en el km 17,8">
+<meta property="og:image:alt" content="%%OG_ALT%%">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Compara hasta seis corredores de la Behobia – San Sebastián 2026: dónde iba cada uno en cada kilómetro, tiempos de paso y ritmo por tramo.">
+<meta name="description" content="%%DESCRIPTION%%">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%232B2E32'/%3E%3Cpath d='M2 8h3M7 8h3' stroke='%23ECEDE9' stroke-width='1.2'/%3E%3Ccircle cx='12.5' cy='8' r='2.5' fill='%23eb6834'/%3E%3C/svg%3E">
 <style>
 /* Archivo (SIL Open Font License), eje de anchura 62–125 y peso 100–900 */
@@ -77,7 +77,10 @@ h1 small { display: block; font-size: var(--t-22); font-weight: 500; font-stretc
 /* selector de carrera */
 .races { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-12); margin-bottom: var(--s-24); font-size: var(--t-13); color: var(--ink-2); }
 .races .toggle { margin-top: 0; }
-.races .toggle button { padding: 6px 12px; }
+.races .toggle a { padding: 6px 12px; font-size: var(--t-13); font-weight: 600; color: inherit; text-decoration: none; }
+.races .toggle a + a { border-left: 1px solid var(--ink); }
+.races .toggle a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+.races .toggle a:not([aria-current]):hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 
 /* buscador */
 .search { position: relative; margin-top: var(--s-24); }
@@ -212,15 +215,15 @@ footer button { border: 0; background: none; padding: 0; text-decoration: underl
 <div class="wrap">
   <nav class="races" aria-label="Carrera">
     <span id="race-label">Carrera</span>
-    <div class="toggle" id="race" role="group" aria-labelledby="race-label"><button data-c="behobia" aria-pressed="true">Behobia · 8 nov</button><button data-c="carabanchel" aria-pressed="false">10K Carabanchel · 28 nov</button></div>
+    <div class="toggle" id="race" role="group" aria-labelledby="race-label">%%NAV%%</div>
   </nav>
   <header>
-    <h1 id="h1">Behobia – San Sebastián 2026<small>Tiempos y splits de la 61ª edición, corredor a corredor</small></h1>
+    <h1 id="h1">%%H1%%<small>%%SUB%%</small></h1>
     <div>
-      <p class="intro" id="intro">Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto, como si hubieran salido a la vez.</p>
+      <p class="intro" id="intro">%%INTRO%%</p>
       <div class="search">
         <label for="q">Añadir corredor</label>
-        <input id="q" type="search" placeholder="Nombre, apellidos o dorsal" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
+        <input id="q" type="search" placeholder="%%BUSCAR%%" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
         <div class="results" id="results" role="listbox" aria-label="Corredores que coinciden"></div>
       </div>
       <p class="warn" id="warn" aria-live="polite"></p>
@@ -303,44 +306,28 @@ footer button { border: 0; background: none; padding: 0; text-decoration: underl
     </div>
   </section>
 
-  <footer data-race="behobia">
-    <p>Datos de la clasificación oficial de clasificacion.behobia-sansebastian.com, descargada el 8 de noviembre de 2026. La organización aún la marca como provisional, así que puede cambiar. La hora de cruce de la salida sale de la clasificación en directo.</p>
-    <p>Los cajones son los 19 grupos de salida del dossier oficial. A cada corredor le corresponde uno por su dorsal, pero unos 4.100 salieron desde un cajón posterior: si alguien cruzó la alfombra fuera de la ventana de su cajón, se le asigna el que ya se había abierto en ese momento. La hora de salida de cada cajón es la real, cuando empezó a cruzar la alfombra (los últimos salieron unos 5 minutos después de lo previsto).</p>
-    <p>El perfil está digitalizado del dossier técnico oficial de 2026 (página 11). Sale un desnivel positivo de 193 m frente a los 192 m oficiales, y el punto más alto, 80 m en el km 7,3, coincide con el dato oficial.</p>
-    <p>Los puestos se cuentan entre los 26.036 clasificados con tiempo. Los 221 que cruzaron la salida sin llegar a meta aparecen como retirados, con los pasos que registraron; el resto de no clasificados, sin tiempo. La provincia sale de cruzar el municipio con el listado del INE.</p>
-  </footer>
-  <footer data-race="carabanchel" hidden>
-    <p>Datos de la clasificación oficial publicada en atletismomadrid.com el 28 de noviembre de 2026: 2.264 llegados a meta, 1.611 hombres y 653 mujeres.</p>
-    <p>La clasificación oficial ordena por tiempo de pistola. Aquí los puestos se cuentan por tiempo neto, como en el resto de la página; el puesto oficial aparece aparte en la tabla.</p>
-    <p>El cronometraje no tiene pasos intermedios, así que en «Dónde iba cada uno» cada corredor avanza a su ritmo medio de principio a fin. Por eso no hay ritmo por tramo, puestos ganados por tramo ni comparación entre mitades.</p>
-    <p>Los cajones de salida eran voluntarios y la clasificación no dice desde cuál salió cada uno. En su lugar, se agrupa a cada corredor por lo que tardó en cruzar la alfombra de salida tras el pistoletazo (tiempo oficial menos neto), en tramos de 20 s: de 0 a 19 s, de 20 a 39 s, y así hasta los 2:48 del último en cruzarla. El último tramo solo tiene 6 personas.</p>
-    <p>El club es el que figura en la clasificación; «Independiente» si no corre con ninguno. Las categorías (Senior y Máster A, B y C) son las de la organización.</p>
+  <footer>
+%%PIE%%
   </footer>
 </div>
 <div id="tip" role="status"></div>
 
 <script>
-const DATA = { behobia: /*__DATA__*/null, carabanchel: /*__DATA_CARABANCHEL__*/null };
+const RAW = /*__DATA__*/null, RC = /*__RACE__*/null, BASE = /*__BASE__*/"", PATHS = /*__PATHS__*/{};
 </script>
 <script>
 (() => {
 "use strict";
 // ---------- carrera ----------
-// La carrera va en la dirección (#c=carabanchel); sin ella, la Behobia, para no romper los enlaces ya compartidos.
+// Cada carrera tiene su página (RC sale de data/carreras.json). Los enlaces antiguos con #c=<carrera> llevan a la suya.
+{
+  const hp = new URLSearchParams(location.hash.slice(1)), c = hp.get("c");
+  if (c && c !== RC.id && c in PATHS) {
+    hp.delete("c"); const rest = hp.toString().replace(/%2C/g, ",");
+    location.replace(new URL((RC.path ? "../" : "./") + PATHS[c] + (rest ? "#" + rest : ""), location.href)); return;
+  }
+}
 const HP = new URLSearchParams(location.hash.slice(1));
-const RACE = HP.get("c") in DATA && HP.get("c") !== "behobia" ? HP.get("c") : "behobia";
-const RAW = DATA[RACE];
-const RACES = {
-  behobia: { h1: "Behobia – San Sebastián 2026", sub: "Tiempos y splits de la 61ª edición, corredor a corredor", doc: document.title,
-    intro: "Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto, como si hubieran salido a la vez.",
-    from: "Behobia", to: "Donostia", origin: "Procedencia", slug: "behobia-2026", story: ["Behobia –", "San Sebastián 2026"], storyHead: "Behobia – San Sebastián 2026",
-    src: "clasificación oficial, 8/11/2026", profile: true, note: "Perfil del recorrido: 192 m de desnivel positivo en 20 km." },
-  carabanchel: { h1: "10K de Carabanchel 2026", sub: "«Del Alto al Bajo», 28 de noviembre, corredor a corredor", doc: "10K de Carabanchel 2026 · Compara tiempos",
-    intro: "Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto. No hay pasos intermedios, así que se supone que cada uno llevó su ritmo medio toda la carrera.",
-    from: "Salida", to: "Meta", origin: "Club", slug: "carabanchel-10k-2026", story: ["10K de", "Carabanchel 2026"], storyHead: "10K de Carabanchel 2026",
-    src: "clasificación oficial, 28/11/2026", profile: false, note: "10 km, de Carabanchel Alto a Carabanchel Bajo. Sin pasos intermedios: cada punto avanza a su ritmo medio." },
-};
-const RC = RACES[RACE];
 const SPLITS = RAW.meta.pasos !== false, HAS_CAJ = RAW.cajones.length > 0, HAS_GUN = !!RAW.cols.tg;
 // Sin cajones oficiales (Carabanchel), el «cajón» es el tramo de GRP segundos en que cruzó la salida tras el pistoletazo
 const GRP = RAW.meta.grupo_s || 0;
@@ -348,26 +335,16 @@ if (GRP) {
   document.querySelector("#ref-mode button[data-v=caj]").textContent = `quienes salieron a la vez (${GRP} s)`;
   document.getElementById("start-sec").hidden = false;
 }
-if (RACE !== "behobia") {
-  document.title = RC.doc;
-  document.getElementById("h1").innerHTML = `${RC.h1}<small>${RC.sub}</small>`;
-  document.getElementById("intro").textContent = RC.intro;
-}
 if (!SPLITS) {
   document.getElementById("h-table").textContent = "Tiempos y puestos";
   document.getElementById("table-lead").textContent = "En negrita, el mejor de cada fila. El tiempo oficial corre desde el pistoletazo; el neto, desde que cada uno cruzó la alfombra de salida.";
 }
-document.querySelectorAll("footer[data-race]").forEach(f => f.hidden = f.dataset.race !== RACE);
-document.querySelectorAll("#race button").forEach(b => {
-  b.setAttribute("aria-pressed", b.dataset.c === RACE);
-  b.onclick = () => { if (b.dataset.c === RACE) return; location.hash = b.dataset.c === "behobia" ? "" : "c=" + b.dataset.c; location.reload(); };
-});
-addEventListener("hashchange", () => { const c = new URLSearchParams(location.hash.slice(1)).get("c") || "behobia"; if (c !== RACE && (c in DATA)) location.reload(); });
 const C = RAW.cols, N = C.d.length, KM = RAW.meta.distancia_km;
 const GCATS = RAW.gcats, TOWNS = RAW.towns, PROVS = RAW.provs;
 const MAX = 6, COLORS = ["var(--r1)", "var(--r2)", "var(--r3)", "var(--r4)", "var(--r5)", "var(--r6)"];
 const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
 const NAMEN = C.n.map(norm);
+const CLUBN = RC.origin === "Club" ? TOWNS.map(norm) : null;   // se busca también por el nombre del club
 const valid = i => C.t[i] > 0;
 
 // ---------- puestos ----------
@@ -432,8 +409,8 @@ function kmAt(i, T) {
 // ---------- perfil del recorrido ----------
 // Altitud (m) cada 100 m, digitalizada del perfil del dossier técnico oficial 2026 (pág. 11).
 const PERFIL = /*__PERFIL__*/[];
-const PROFILE = RC.profile ? PERFIL : [];   // sin perfil, la carretera se dibuja en plano
-const ALTOS = RC.profile ? [{ km: 7.3, n: "Gaintxurizketa" }, { km: 13.0, n: "Kaputxinoak" }, { km: 16.8, n: "Miracruz" }] : [];
+const PROFILE = PERFIL;   // sin perfil, la carretera se dibuja en plano
+const ALTOS = PROFILE.length ? RC.altos || [] : [];
 // marcas kilométricas en la carretera: los controles, o cada km si no hay pasos intermedios
 const TICKS = SPLITS ? [5, 10, 15] : Array.from({ length: KM - 1 }, (_, k) => k + 1);
 const elevAt = km => { const f = Math.max(0, Math.min(200, km * 10)), a = Math.floor(f), b = Math.min(200, a + 1); return PROFILE[a] + (PROFILE[b] - PROFILE[a]) * (f - a); };
@@ -534,9 +511,13 @@ let matches = [], active = 0;
 function search(text) {
   const t = text.trim(); if (!t) return [];
   if (/^\d+$/.test(t)) { const out = []; for (let i = 0; i < N; i++) if (String(C.d[i]) === t) out.push(i); for (let i = 0; i < N && out.length < 8; i++) if (String(C.d[i]).startsWith(t) && String(C.d[i]) !== t) out.push(i); return out; }
-  const toks = norm(t).split(/\s+/).filter(Boolean), out = [];
-  for (let i = 0; i < N; i++) if (toks.every(k => NAMEN[i].includes(k))) out.push(i);
-  return out.sort((a, b) => (C.t[a] || 1e9) - (C.t[b] || 1e9));
+  const toks = norm(t).split(/\s+/).filter(Boolean), byName = [], byClub = [];
+  for (let i = 0; i < N; i++) {
+    if (toks.every(k => NAMEN[i].includes(k))) byName.push(i);
+    else if (CLUBN && toks.every(k => NAMEN[i].includes(k) || CLUBN[C.o[i]].includes(k))) byClub.push(i);   // club, o club y nombre
+  }
+  const fast = (a, b) => (C.t[a] || 1e9) - (C.t[b] || 1e9);
+  return [...byName.sort(fast), ...byClub.sort(fast)];
 }
 function drawResults() {
   const v = q.value.trim(); if (!v) { res.classList.remove("open"); q.setAttribute("aria-expanded", "false"); return; }
@@ -547,7 +528,7 @@ function drawResults() {
       <span class="d num">${C.d[i]}</span><span class="nm">${esc(title(C.n[i]))}</span><span class="tm num">${valid(i) ? hms(C.t[i]) : noTime(i)}</span>
       <span class="meta">${esc(title(GCATS[C.g[i]]))}, ${esc(title(TOWNS[C.o[i]]))}</span></div>`;
   }).join("") + (matches.length > 8 ? `<div class="note-line">Hay ${n0(matches.length - 8)} más. Añade un apellido para afinar.</div>` : "")
-    : `<div class="note-line">No hay nadie con «${esc(v)}» en la clasificación. Prueba con otro apellido o con el dorsal.</div>`;
+    : `<div class="note-line">No hay nadie con «${esc(v)}» en la clasificación. Prueba con otro apellido${CLUBN ? ", el club" : ""} o con el dorsal.</div>`;
   res.classList.add("open"); q.setAttribute("aria-expanded", "true");
 }
 q.addEventListener("input", () => { matches = search(q.value); active = 0; drawResults(); });
@@ -633,7 +614,7 @@ function renderRoad() {
     marks.innerHTML = stops.map(s => `<button data-t="${s.t}" class="${s.alto ? "alto" : ""}" aria-pressed="${s === at}">${s.label}</button>`).join("");
     $("road-lead").textContent = roadCaption(ref) + (at ? " Arrastra la barra para ver cualquier otro momento." : ` Los botones saltan a los pasos de ${rName}.`);
   } else { marks.innerHTML = ""; $("road-lead").textContent = "Nadie de la comparación tiene tiempo válido."; }
-  const axisHost = document.createElement("div"); axisHost.className = "road-axis"; axisHost.innerHTML = `<p class='alt-note'>${RC.note}${RC.profile ? " El punto de cada corredor marca dónde iba." : ""}</p><div class='ax'></div>`;
+  const axisHost = document.createElement("div"); axisHost.className = "road-axis"; axisHost.innerHTML = `<p class='alt-note'>${RC.note}${PROFILE.length ? " El punto de cada corredor marca dónde iba." : ""}</p><div class='ax'></div>`;
   lanes.innerHTML = ""; lanes.appendChild(axisHost);
   const rows = sel.map(r => {
     const i = r.i, d = document.createElement("div"); d.className = "lane";
@@ -981,7 +962,7 @@ function renderClimbs() {
 
 // ---------- dirección y arranque ----------
 function writeHash() {
-  const h = sel.map(r => C.d[r.i]).join(","), parts = [...(RACE !== "behobia" ? ["c=" + RACE] : []), ...(h ? ["d=" + h] : [])];
+  const h = sel.map(r => C.d[r.i]).join(","), parts = h ? ["d=" + h] : [];
   history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search);
 }
 const WIN = [order.find(i => C.s[i] === 0), order.find(i => C.s[i] === 1)];
@@ -992,6 +973,7 @@ $("add-winners").onclick = () => { WIN.forEach(i => { if (!sel.some(r => r.i ===
 
 
 // ---------- historia de Instagram (1080x1920) ----------
+const SITE = (BASE + RC.path).replace(/^https?:\/\//, "").replace(/\/$/, "");
 // Lo importante queda entre y=250 e y=1670: arriba y abajo Instagram pone sus controles.
 async function storyBlob() {
   await Promise.all(["800 40px Archivo", "600 20px Archivo", "400 20px Archivo"].map(f => document.fonts.load(f)));
@@ -1038,7 +1020,7 @@ async function storyBlob() {
     y += rowH;
   }
   const fy = Math.min(1650, y + 10); g.fillStyle = K.rule; g.fillRect(P, fy - 66, W - 2 * P, 2);
-  font(500, 28); text("davidgargonza.github.io/behobia-dashboard", P, fy, K.ink);
+  font(500, 28); text(SITE, P, fy, K.ink);
   font(400, 22); text(SPLITS ? "Tiempo neto · cuestas: s/km frente a su ritmo hasta la cuesta · clasificación oficial" : "Tiempo neto · ritmo medio constante, sin pasos intermedios · clasificación oficial", P, fy + 36, K.ink3);
   return new Promise(res => cv.toBlob(res, "image/png"));
 }
@@ -1138,7 +1120,7 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   g.fillStyle = K.ink3; g.globalAlpha = .35; g.beginPath(); g.moveTo(hx(lo), hBase); cnt.forEach((v, b) => g.lineTo(hx(lo + (b + .5) * B), hBase - v / mx * (hBase - hTop))); g.lineTo(hx(hi), hBase); g.closePath(); g.fill(); g.globalAlpha = 1;
   g.fillStyle = c; g.fillRect(hx(C.t[i]) - 2, hTop - 6, 4, hBase - hTop + 6);
   footer(1666);
-  function footer(y) { font(500, 24); text("davidgargonza.github.io/behobia-dashboard", P, y, K.ink); font(400, 20); text("Tiempo neto · " + RC.src, W - P, y, K.ink3, "right"); }
+  function footer(y) { font(500, 24); text(SITE, P, y, K.ink); font(400, 20); text("Tiempo neto · " + RC.src, W - P, y, K.ink3, "right"); }
 }
 $("share-ig").onclick = async () => {
   const btn = $("share-ig"), msg = $("save-msg"); btn.disabled = true; msg.textContent = "Preparando la imagen…";
@@ -1156,7 +1138,7 @@ $("share-ig").onclick = async () => {
 };
 // el enlace lleva los dorsales: quien lo abre ve la misma comparación
 $("copy-link").onclick = async () => {
-  const msg = $("save-msg"), url = location.protocol === "file:" ? "https://davidgargonza.github.io/behobia-dashboard/" + location.hash : location.href;
+  const msg = $("save-msg"), url = location.protocol === "file:" ? BASE + RC.path + location.hash : location.href;
   try { await navigator.clipboard.writeText(url); msg.textContent = "Enlace copiado. Pégalo en WhatsApp y saldrá con la miniatura."; }
   catch { msg.textContent = "No se ha podido copiar. Cópialo de la barra de direcciones."; }
   setTimeout(() => msg.textContent = "", 5000);
