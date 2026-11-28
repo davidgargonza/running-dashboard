@@ -74,6 +74,11 @@ h1 { font-size: var(--t-64); line-height: .95; font-weight: 800; font-stretch: 6
 h1 small { display: block; font-size: var(--t-22); font-weight: 500; font-stretch: 100%; letter-spacing: 0; color: var(--ink-2); margin-top: var(--s-12); line-height: 1.3; }
 .intro { margin: 0; color: var(--ink-2); max-width: 46ch; }
 
+/* selector de carrera */
+.races { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-12); margin-bottom: var(--s-24); font-size: var(--t-13); color: var(--ink-2); }
+.races .toggle { margin-top: 0; }
+.races .toggle button { padding: 6px 12px; }
+
 /* buscador */
 .search { position: relative; margin-top: var(--s-24); }
 .search label { display: block; font-size: var(--t-13); color: var(--ink-2); margin-bottom: var(--s-4); }
@@ -166,6 +171,7 @@ svg text.alto { fill: var(--ink); font-size: 13px; font-weight: 650; }
 svg .grid { stroke: var(--rule); stroke-width: 1; shape-rendering: crispEdges; }
 svg .base { stroke: var(--ink-3); stroke-width: 1; shape-rendering: crispEdges; }
 .two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-64); }
+.two.one { grid-template-columns: minmax(0, 1fr); }
 .keys { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-16); font-size: var(--t-13); color: var(--ink-2); margin-top: var(--s-12); }
 .keys span { display: inline-flex; align-items: center; gap: 6px; }
 .keys i { width: 14px; height: 3px; border-radius: 1px; display: inline-block; }
@@ -204,10 +210,14 @@ footer button { border: 0; background: none; padding: 0; text-decoration: underl
 </head>
 <body>
 <div class="wrap">
+  <nav class="races" aria-label="Carrera">
+    <span id="race-label">Carrera</span>
+    <div class="toggle" id="race" role="group" aria-labelledby="race-label"><button data-c="behobia" aria-pressed="true">Behobia · 8 nov</button><button data-c="carabanchel" aria-pressed="false">10K Carabanchel · 28 nov</button></div>
+  </nav>
   <header>
-    <h1>Behobia – San Sebastián 2026<small>Tiempos y splits de la 61ª edición, corredor a corredor</small></h1>
+    <h1 id="h1">Behobia – San Sebastián 2026<small>Tiempos y splits de la 61ª edición, corredor a corredor</small></h1>
     <div>
-      <p class="intro">Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto, como si hubieran salido a la vez.</p>
+      <p class="intro" id="intro">Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto, como si hubieran salido a la vez.</p>
       <div class="search">
         <label for="q">Añadir corredor</label>
         <input id="q" type="search" placeholder="Nombre, apellidos o dorsal" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
@@ -262,12 +272,12 @@ footer button { border: 0; background: none; padding: 0; text-decoration: underl
 
   <section aria-labelledby="h-table" id="table-sec">
     <h2 id="h-table">Tiempos de paso</h2>
-    <p class="lead">En negrita, el mejor de cada fila. Los puestos de los km 5, 10 y 15 se cuentan entre quienes tienen ese paso registrado. El cronometraje solo mide los km 5, 10 y 15: el paso por los altos es una estimación que supone ritmo constante dentro de cada tramo.</p>
+    <p class="lead" id="table-lead">En negrita, el mejor de cada fila. Los puestos de los km 5, 10 y 15 se cuentan entre quienes tienen ese paso registrado. El cronometraje solo mide los km 5, 10 y 15: el paso por los altos es una estimación que supone ritmo constante dentro de cada tramo.</p>
     <div class="table-wrap"><table id="cmp"></table></div>
   </section>
 
-  <section class="two">
-    <div>
+  <section class="two" id="two">
+    <div id="pace-col">
       <h2 id="h-pace">Ritmo en cada tramo</h2>
       <p class="lead">Minutos por kilómetro en cada tramo de 5 km, con lo que sube y baja cada uno. Gaintxurizketa cae en el tramo del km 5 al 10 y Miracruz en el último. En gris, la mediana de todos los que llegaron.</p>
       <div class="toggle" id="pace-mode" role="group" aria-label="Unidad"><button data-v="abs" aria-pressed="true">min/km</button><button data-v="rel" aria-pressed="false">respecto a su ritmo medio</button></div>
@@ -278,27 +288,67 @@ footer button { border: 0; background: none; padding: 0; text-decoration: underl
       <h2 id="h-dist">Entre todos los que llegaron</h2>
       <p class="lead" id="dist-lead"></p>
       <div class="chart" id="dist"></div>
-      <h3 class="sub-h" id="h-ab">Se quedaron por el camino</h3>
-      <p class="lead" id="ab-lead"></p>
-      <div class="chart" id="ab"></div>
+      <div id="ab-box">
+        <h3 class="sub-h" id="h-ab">Se quedaron por el camino</h3>
+        <p class="lead" id="ab-lead"></p>
+        <div class="chart" id="ab"></div>
+      </div>
     </div>
   </section>
 
-  <footer>
+  <footer data-race="behobia">
     <p>Datos de la clasificación oficial de clasificacion.behobia-sansebastian.com, descargada el 8 de noviembre de 2026. La organización aún la marca como provisional, así que puede cambiar. La hora de cruce de la salida sale de la clasificación en directo.</p>
     <p>Los cajones son los 19 grupos de salida del dossier oficial. A cada corredor le corresponde uno por su dorsal, pero unos 4.100 salieron desde un cajón posterior: si alguien cruzó la alfombra fuera de la ventana de su cajón, se le asigna el que ya se había abierto en ese momento. La hora de salida de cada cajón es la real, cuando empezó a cruzar la alfombra (los últimos salieron unos 5 minutos después de lo previsto).</p>
     <p>El perfil está digitalizado del dossier técnico oficial de 2026 (página 11). Sale un desnivel positivo de 193 m frente a los 192 m oficiales, y el punto más alto, 80 m en el km 7,3, coincide con el dato oficial.</p>
     <p>Los puestos se cuentan entre los 26.036 clasificados con tiempo. Los 221 que cruzaron la salida sin llegar a meta aparecen como retirados, con los pasos que registraron; el resto de no clasificados, sin tiempo. La provincia sale de cruzar el municipio con el listado del INE.</p>
   </footer>
+  <footer data-race="carabanchel" hidden>
+    <p>Datos de la clasificación oficial publicada en atletismomadrid.com el 28 de noviembre de 2026: 2.264 llegados a meta, 1.611 hombres y 653 mujeres.</p>
+    <p>La clasificación oficial ordena por tiempo de pistola. Aquí los puestos se cuentan por tiempo neto, como en el resto de la página; el puesto oficial aparece aparte en la tabla.</p>
+    <p>El cronometraje no tiene pasos intermedios, así que en «Dónde iba cada uno» cada corredor avanza a su ritmo medio de principio a fin. Por eso no hay ritmo por tramo, puestos ganados por tramo ni comparación entre mitades.</p>
+    <p>El club es el que figura en la clasificación; «Independiente» si no corre con ninguno. Las categorías (Senior y Máster A, B y C) son las de la organización.</p>
+  </footer>
 </div>
 <div id="tip" role="status"></div>
 
 <script>
-const RAW = /*__DATA__*/null;
+const DATA = { behobia: /*__DATA__*/null, carabanchel: /*__DATA_CARABANCHEL__*/null };
 </script>
 <script>
 (() => {
 "use strict";
+// ---------- carrera ----------
+// La carrera va en la dirección (#c=carabanchel); sin ella, la Behobia, para no romper los enlaces ya compartidos.
+const HP = new URLSearchParams(location.hash.slice(1));
+const RACE = HP.get("c") in DATA && HP.get("c") !== "behobia" ? HP.get("c") : "behobia";
+const RAW = DATA[RACE];
+const RACES = {
+  behobia: { h1: "Behobia – San Sebastián 2026", sub: "Tiempos y splits de la 61ª edición, corredor a corredor", doc: document.title,
+    intro: "Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto, como si hubieran salido a la vez.",
+    from: "Behobia", to: "Donostia", origin: "Procedencia", slug: "behobia-2026", story: ["Behobia –", "San Sebastián 2026"], storyHead: "Behobia – San Sebastián 2026",
+    src: "clasificación oficial, 8/11/2026", profile: true, note: "Perfil del recorrido: 192 m de desnivel positivo en 20 km." },
+  carabanchel: { h1: "10K de Carabanchel 2026", sub: "«Del Alto al Bajo», 28 de noviembre, corredor a corredor", doc: "10K de Carabanchel 2026 · Compara tiempos",
+    intro: "Busca a quien quieras por nombre o dorsal y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto. No hay pasos intermedios, así que se supone que cada uno llevó su ritmo medio toda la carrera.",
+    from: "Salida", to: "Meta", origin: "Club", slug: "carabanchel-10k-2026", story: ["10K de", "Carabanchel 2026"], storyHead: "10K de Carabanchel 2026",
+    src: "clasificación oficial, 28/11/2026", profile: false, note: "10 km, de Carabanchel Alto a Carabanchel Bajo. Sin pasos intermedios: cada punto avanza a su ritmo medio." },
+};
+const RC = RACES[RACE];
+const SPLITS = RAW.meta.pasos !== false, HAS_CAJ = RAW.cajones.length > 0, HAS_GUN = !!RAW.cols.tg;
+if (RACE !== "behobia") {
+  document.title = RC.doc;
+  document.getElementById("h1").innerHTML = `${RC.h1}<small>${RC.sub}</small>`;
+  document.getElementById("intro").textContent = RC.intro;
+}
+if (!SPLITS) {
+  document.getElementById("h-table").textContent = "Tiempos y puestos";
+  document.getElementById("table-lead").textContent = "En negrita, el mejor de cada fila. El tiempo oficial corre desde el pistoletazo; el neto, desde que cada uno cruzó la alfombra de salida.";
+}
+document.querySelectorAll("footer[data-race]").forEach(f => f.hidden = f.dataset.race !== RACE);
+document.querySelectorAll("#race button").forEach(b => {
+  b.setAttribute("aria-pressed", b.dataset.c === RACE);
+  b.onclick = () => { if (b.dataset.c === RACE) return; location.hash = b.dataset.c === "behobia" ? "" : "c=" + b.dataset.c; location.reload(); };
+});
+addEventListener("hashchange", () => { const c = new URLSearchParams(location.hash.slice(1)).get("c") || "behobia"; if (c !== RACE && (c in DATA)) location.reload(); });
 const C = RAW.cols, N = C.d.length, KM = RAW.meta.distancia_km;
 const GCATS = RAW.gcats, TOWNS = RAW.towns, PROVS = RAW.provs;
 const MAX = 6, COLORS = ["var(--r1)", "var(--r2)", "var(--r3)", "var(--r4)", "var(--r5)", "var(--r6)"];
@@ -349,22 +399,25 @@ function kmAt(i, T) {
     for (let k = 1; k < pts.length; k++) if (T <= pts[k][0]) { const [t0, d0] = pts[k - 1], [t1, d1] = pts[k]; return d0 + (d1 - d0) * (T - t0) / (t1 - t0); }
   }
   if (!valid(i)) return null;
-  if (T >= C.t[i]) return 20;
-  const pts = [[0, 0]]; [[C.t5[i], 5], [C.t10[i], 10], [C.t15[i], 15]].forEach(p => p[0] > 0 && pts.push(p)); pts.push([C.t[i], 20]);
+  if (T >= C.t[i]) return KM;
+  const pts = [[0, 0]]; [[C.t5[i], 5], [C.t10[i], 10], [C.t15[i], 15]].forEach(p => p[0] > 0 && pts.push(p)); pts.push([C.t[i], KM]);
   for (let k = 1; k < pts.length; k++) if (T <= pts[k][0]) { const [t0, d0] = pts[k - 1], [t1, d1] = pts[k]; return d0 + (d1 - d0) * (T - t0) / (t1 - t0); }
-  return 20;
+  return KM;
 }
 
 // ---------- perfil del recorrido ----------
 // Altitud (m) cada 100 m, digitalizada del perfil del dossier técnico oficial 2026 (pág. 11).
-const PROFILE = /*__PERFIL__*/[];
-const ALTOS = [{ km: 7.3, n: "Gaintxurizketa" }, { km: 13.0, n: "Kaputxinoak" }, { km: 16.8, n: "Miracruz" }];
+const PERFIL = /*__PERFIL__*/[];
+const PROFILE = RC.profile ? PERFIL : [];   // sin perfil, la carretera se dibuja en plano
+const ALTOS = RC.profile ? [{ km: 7.3, n: "Gaintxurizketa" }, { km: 13.0, n: "Kaputxinoak" }, { km: 16.8, n: "Miracruz" }] : [];
+// marcas kilométricas en la carretera: los controles, o cada km si no hay pasos intermedios
+const TICKS = SPLITS ? [5, 10, 15] : Array.from({ length: KM - 1 }, (_, k) => k + 1);
 const elevAt = km => { const f = Math.max(0, Math.min(200, km * 10)), a = Math.floor(f), b = Math.min(200, a + 1); return PROFILE[a] + (PROFILE[b] - PROFILE[a]) * (f - a); };
 const gainLoss = (a, b) => { let up = 0, dn = 0; for (let k = a * 10; k < b * 10; k++) { const d = PROFILE[k + 1] - PROFILE[k]; d > 0 ? up += d : dn -= d; } return [up, dn]; };
 // tiempo neto estimado al pasar por un km, suponiendo ritmo constante dentro de cada tramo con paso registrado
 function timeAtKm(i, km) {
   if (!valid(i)) return 0;
-  const pts = [[0, 0]]; [[C.t5[i], 5], [C.t10[i], 10], [C.t15[i], 15]].forEach(p => p[0] > 0 && pts.push(p)); pts.push([C.t[i], 20]);
+  const pts = [[0, 0]]; [[C.t5[i], 5], [C.t10[i], 10], [C.t15[i], 15]].forEach(p => p[0] > 0 && pts.push(p)); pts.push([C.t[i], KM]);
   for (let k = 1; k < pts.length; k++) if (km <= pts[k][1]) { const [t0, d0] = pts[k - 1], [t1, d1] = pts[k]; return Math.round(t0 + (t1 - t0) * (km - d0) / (d1 - d0)); }
   return C.t[i];
 }
@@ -405,7 +458,7 @@ const nf = new Intl.NumberFormat("es-ES"), n0 = v => nf.format(Math.round(v));
 const km1 = v => v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const pct = (v, d = 0) => (v * 100).toLocaleString("es-ES", { maximumFractionDigits: d, minimumFractionDigits: d }) + " %";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const title = s => s.toLowerCase().replace(/(^|[\s\-(])([a-záéíóúñüçàèòï])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Ii|Iii|Iv)\b/g, r => r.toUpperCase());
+const title = s => s.toLowerCase().replace(/(^|[\s\-(.])([a-záéíóúñüçàèòï])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Ii|Iii|Iv)\b/g, r => r.toUpperCase());
 const first = i => title(C.n[i]).split(" ")[0];
 const better = (r, tot) => tot > 1 ? (tot - r) / (tot - 1) : 1;
 
@@ -489,16 +542,20 @@ function pick(i) { if (sel.some(r => r.i === i)) return; add(i); q.value = ""; m
 // ---------- render ----------
 function render(resetClock) {
   writeHash();
-  $("table-sec").hidden = $("climb-sec").hidden = $("gain-sec").hidden = $("fade-sec").hidden = $("refbar").hidden = !sel.length;
+  $("table-sec").hidden = !sel.length;
+  $("climb-sec").hidden = $("gain-sec").hidden = $("fade-sec").hidden = !sel.length || !SPLITS;
+  $("refbar").hidden = !sel.length || !HAS_CAJ;
+  $("pace-col").hidden = $("ab-box").hidden = !SPLITS; $("two").classList.toggle("one", !SPLITS);
   const ref = refRunner();
   if (resetClock && ref) T = C.t[ref.i];
   renderRoad(); renderClimbs(); renderGains(); renderFade(); renderTable(); renderPace(); renderDist(); renderAb();
 }
 
 // ---------- la carretera ----------
-const PLACES = [[0, "Behobia"], [5, "km 5"], [10, "km 10"], [15, "km 15"], [20, "Donostia"]];
+const PLACES = [[0, RC.from], ...TICKS.map(k => [k, "km " + k]), [KM, RC.to]];
 function jumpPoints(i) {
   const rt = cpTimes(i), out = [];
+  if (!SPLITS) return valid(i) ? [{ km: KM, label: "Meta", t: C.t[i], alto: false }] : [];
   [[5, "Km 5", rt[0]], [7.3, "Gaintxurizketa", 0], [10, "Km 10", rt[1]], [13, "Kaputxinoak", 0], [15, "Km 15", rt[2]], [16.8, "Miracruz", 0], [20, "Meta", rt[3]]]
     .forEach(([km, label, t]) => { const alto = !t && km % 5 !== 0; t = t || (alto ? timeAtKm(i, km) : 0); if (t) out.push({ km, label, t, alto }); });
   return out;
@@ -508,22 +565,30 @@ function roadCaption(ref) {
   const n = first(ref.i), at = jumpPoints(ref.i).find(s => s.t === Math.round(T));
   if (!at) return `Así iban a ${hms(T)} de carrera, contando desde que cada uno cruzó la salida.`;
   if (at.alto) return `Así iban cuando ${n}, el más rápido de la comparación, coronaba ${at.label} (paso estimado, a ${hms(T)}).`;
-  return `Así iban cuando ${n}, el más rápido de la comparación, ${at.km === 20 ? "cruzó la meta" : "pasó por el km " + at.km}, a ${hms(T)}.`;
+  return `Así iban cuando ${n}, el más rápido de la comparación, ${at.km === KM ? "cruzó la meta" : "pasó por el km " + at.km}, a ${hms(T)}.`;
 }
 // el perfil con un punto por corredor en el sitio donde iba
 function drawProfile(svg, W, x, H, narrow, ref) {
-  const top = 26, base = H - 22, maxE = 90, y = e => base - e / maxE * (base - top);
-  [20, 40, 60, 80].forEach(e => { el("line", { x1: x(0), x2: x(20), y1: y(e), y2: y(e), class: "grid" }, svg); el("text", { x: narrow ? x(0) + 2 : x(20) + 8, y: y(e) + (narrow ? -3 : 4), "text-anchor": "start", text: `${e} m` }, svg); });
-  let d = `M${x(0)},${base}`; for (let k = 0; k <= 200; k++) d += `L${x(k / 10).toFixed(1)},${y(PROFILE[k]).toFixed(1)}`; d += `L${x(20)},${base}Z`;
-  el("path", { d, style: "fill:var(--asphalt)" }, svg);
-  [5, 10, 15].forEach(k => el("line", { x1: x(k), x2: x(k), y1: y(elevAt(k)), y2: base, style: "stroke:var(--paint);stroke-width:2;opacity:.6" }, svg));
-  el("line", { x1: x(0), x2: x(20), y1: base, y2: base, class: "base" }, svg);
-  PLACES.forEach(([k, l]) => el("text", { x: x(k), y: H - 4, "text-anchor": k === 0 ? "start" : k === 20 && narrow ? "end" : "middle", class: k % 20 ? "" : "lbl", text: narrow && k % 20 ? String(k) : l }, svg));
+  const flat = !PROFILE.length, top = flat ? 6 : 26, base = H - 22, maxE = 90, y = e => base - e / maxE * (base - top);
+  const yAt = km => flat ? (top + base) / 2 : y(elevAt(km));
+  if (flat) {   // sin perfil: la carretera vista desde arriba
+    el("rect", { x: x(0), y: top, width: x(KM) - x(0), height: base - top, rx: 2, style: "fill:var(--asphalt)" }, svg);
+    el("line", { x1: x(0) + 4, x2: x(KM) - 4, y1: yAt(0), y2: yAt(0), style: "stroke:var(--paint);stroke-width:1;stroke-dasharray:6 8;opacity:.45" }, svg);
+    TICKS.forEach(k => el("line", { x1: x(k), x2: x(k), y1: top, y2: base, style: "stroke:var(--paint);stroke-width:1;opacity:.5" }, svg));
+    el("line", { x1: x(KM), x2: x(KM), y1: top, y2: base, style: "stroke:var(--paint);stroke-width:3;opacity:.9" }, svg);
+  } else {
+    [20, 40, 60, 80].forEach(e => { el("line", { x1: x(0), x2: x(KM), y1: y(e), y2: y(e), class: "grid" }, svg); el("text", { x: narrow ? x(0) + 2 : x(KM) + 8, y: y(e) + (narrow ? -3 : 4), "text-anchor": "start", text: `${e} m` }, svg); });
+    let d = `M${x(0)},${base}`; for (let k = 0; k <= 200; k++) d += `L${x(k / 10).toFixed(1)},${y(PROFILE[k]).toFixed(1)}`; d += `L${x(KM)},${base}Z`;
+    el("path", { d, style: "fill:var(--asphalt)" }, svg);
+    TICKS.forEach(k => el("line", { x1: x(k), x2: x(k), y1: y(elevAt(k)), y2: base, style: "stroke:var(--paint);stroke-width:2;opacity:.6" }, svg));
+    el("line", { x1: x(0), x2: x(KM), y1: base, y2: base, class: "base" }, svg);
+  }
+  PLACES.filter(([k]) => !(narrow && flat && k % KM && k % 2)).forEach(([k, l]) => el("text", { x: x(k), y: H - 4, "text-anchor": k === 0 ? "start" : k === KM && narrow ? "end" : "middle", class: k % KM ? "" : "lbl", text: narrow && k % KM ? String(k) : l }, svg));
   ALTOS.forEach(a => { const ax = x(a.km), ay = y(elevAt(a.km)); el("line", { x1: ax, x2: ax, y1: ay - 9, y2: ay - 14, style: "stroke:var(--ink);stroke-width:1" }, svg); el("text", { x: ax, y: ay - 18, "text-anchor": "middle", class: "alto", text: narrow ? a.n : `${a.n} · ${Math.round(elevAt(a.km))} m` }, svg); });
   const marks = sel.map(r => ({ r, km: kmAt(r.i, T) })).filter(m => m.km != null).sort((a, b) => b.r.slot - a.r.slot);
-  marks.forEach(({ r, km }) => { const stop = retired(r.i) && T >= lastCpT(r.i); el("circle", { class: "dot", cx: x(km), cy: y(elevAt(km)), r: 7, style: stop ? `fill:var(--bg);stroke:${col(r)};stroke-width:3` : `fill:${col(r)};stroke:var(--bg);stroke-width:2.5` }, svg); });
-  const hit = el("rect", { x: x(0), y: top, width: x(20) - x(0), height: base - top, fill: "transparent" }, svg);
-  hover(hit, ev => { const rr = svg.getBoundingClientRect(), px = (ev.clientX - rr.left) * W / rr.width, km = Math.max(0, Math.min(20, (px - x(0)) / (x(20) - x(0)) * 20)); return `<div class="t">Km ${km1(km)}</div>` + row("Altitud", `${Math.round(elevAt(km))} m`) + marks.map(m => row(first(m.r.i), `km ${km1(m.km)}`, col(m.r))).join(""); });
+  marks.forEach(({ r, km }) => { const stop = retired(r.i) && T >= lastCpT(r.i); el("circle", { class: "dot", cx: x(km), cy: yAt(km), r: 7, style: stop ? `fill:var(--bg);stroke:${col(r)};stroke-width:3` : `fill:${col(r)};stroke:var(--bg);stroke-width:2.5` }, svg); });
+  const hit = el("rect", { x: x(0), y: top, width: x(KM) - x(0), height: base - top, fill: "transparent" }, svg);
+  hover(hit, ev => { const rr = svg.getBoundingClientRect(), px = (ev.clientX - rr.left) * W / rr.width, km = Math.max(0, Math.min(KM, (px - x(0)) / (x(KM) - x(0)) * KM)); return `<div class="t">Km ${km1(km)}</div>` + (flat ? "" : row("Altitud", `${Math.round(elevAt(km))} m`)) + marks.map(m => row(first(m.r.i), `km ${km1(m.km)}`, col(m.r))).join(""); });
 }
 function renderRoad() {
   const lanes = $("lanes"), ref = refRunner(), scrub = $("scrub"), marks = $("marks");
@@ -532,8 +597,8 @@ function renderRoad() {
   if (empty) {
     $("road-lead").textContent = "Añade corredores con el buscador y aparecerán sobre el perfil del recorrido, cada uno en el punto donde iba. Si no sabes por dónde empezar, prueba con quienes ganaron.";
     lanes.innerHTML = ""; const axisHost = document.createElement("div"); axisHost.className = "road-axis";
-    axisHost.innerHTML = "<p class='alt-note'>Perfil del recorrido: 192 m de desnivel positivo en 20 km.</p><div class='ax'></div>"; lanes.appendChild(axisHost);
-    const host = axisHost.querySelector(".ax"), W = widthOf(host), narrow = W < 560, pad = { l: 8, r: narrow ? 8 : 150 }, x = k => pad.l + k / 20 * (W - pad.l - pad.r), PH = narrow ? 170 : 190;
+    axisHost.innerHTML = `<p class='alt-note'>${RC.note}</p><div class='ax'></div>`; lanes.appendChild(axisHost);
+    const host = axisHost.querySelector(".ax"), W = widthOf(host), narrow = W < 560, pad = { l: 8, r: narrow ? 8 : 150 }, x = k => pad.l + k / KM * (W - pad.l - pad.r), PH = !PROFILE.length ? 56 : narrow ? 170 : 190;
     drawProfile(svgIn(host, W, PH), W, x, PH, narrow, null); return;
   }
   const maxT = Math.max(...sel.filter(r => valid(r.i)).map(r => C.t[r.i]), 1);
@@ -544,25 +609,25 @@ function renderRoad() {
     marks.innerHTML = stops.map(s => `<button data-t="${s.t}" class="${s.alto ? "alto" : ""}" aria-pressed="${s === at}">${s.label}</button>`).join("");
     $("road-lead").textContent = roadCaption(ref) + (at ? " Arrastra la barra para ver cualquier otro momento." : ` Los botones saltan a los pasos de ${rName}.`);
   } else { marks.innerHTML = ""; $("road-lead").textContent = "Nadie de la comparación tiene tiempo válido."; }
-  const axisHost = document.createElement("div"); axisHost.className = "road-axis"; axisHost.innerHTML = "<p class='alt-note'>Perfil del recorrido: 192 m de desnivel positivo en 20 km. El punto de cada corredor marca dónde iba.</p><div class='ax'></div>";
+  const axisHost = document.createElement("div"); axisHost.className = "road-axis"; axisHost.innerHTML = `<p class='alt-note'>${RC.note}${RC.profile ? " El punto de cada corredor marca dónde iba." : ""}</p><div class='ax'></div>`;
   lanes.innerHTML = ""; lanes.appendChild(axisHost);
   const rows = sel.map(r => {
     const i = r.i, d = document.createElement("div"); d.className = "lane";
     d.innerHTML = `<div class="who"><i class="sw" style="background:${col(r)}"></i><span class="d num">${C.d[i]}</span><span class="nm">${esc(title(C.n[i]))}</span><span class="ft">${valid(i) ? hms(C.t[i]) : retired(i) ? "retirado" : "sin tiempo"}</span>
-      <span class="meta">${esc(title(GCATS[C.g[i]]))}, ${esc(title(TOWNS[C.o[i]]))}, cajón ${CAJ[i]}${valid(i) ? `, puesto ${n0(rankAll[i])}` : ""}</span>
+      <span class="meta">${esc(title(GCATS[C.g[i]]))}, ${esc(title(TOWNS[C.o[i]]))}${HAS_CAJ ? `, cajón ${CAJ[i]}` : ""}${valid(i) ? `, puesto ${n0(rankAll[i])}` : ""}</span>
       <button class="rm" data-rm="${i}">Quitar de la comparación</button></div><div class="rd"></div>`;
     lanes.appendChild(d); return { r, host: d.querySelector(".rd") };
   });
   /* el perfil y los carriles comparten columna */
-  const W = widthOf(rows[0].host), narrow = W < 560, pad = { l: 8, r: narrow ? 8 : 150 }, x = k => pad.l + k / 20 * (W - pad.l - pad.r);
-  const PH = narrow ? 170 : 190, ax = svgIn(axisHost.querySelector(".ax"), W, PH);
+  const W = widthOf(rows[0].host), narrow = W < 560, pad = { l: 8, r: narrow ? 8 : 150 }, x = k => pad.l + k / KM * (W - pad.l - pad.r);
+  const PH = !PROFILE.length ? 56 : narrow ? 170 : 190, ax = svgIn(axisHost.querySelector(".ax"), W, PH);
   drawProfile(ax, W, x, PH, narrow, ref);
   const refKm = ref ? kmAt(ref.i, T) : null;
   rows.forEach(({ r, host }) => {
     const i = r.i, H = narrow ? 48 : 40, mid = narrow ? 14 : 20, svg = svgIn(host, W, H);
-    el("rect", { x: x(0), y: mid - 9, width: x(20) - x(0), height: 18, rx: 2, style: "fill:var(--asphalt)" }, svg);
-    el("line", { x1: x(0) + 4, x2: x(20) - 4, y1: mid, y2: mid, style: "stroke:var(--paint);stroke-width:1;stroke-dasharray:6 8;opacity:.45" }, svg);
-    [5, 10, 15, 20].forEach(k => el("line", { x1: x(k), x2: x(k), y1: mid - 9, y2: mid + 9, style: `stroke:var(--paint);stroke-width:${k === 20 ? 3 : 2};opacity:${k === 20 ? .9 : .6}` }, svg));
+    el("rect", { x: x(0), y: mid - 9, width: x(KM) - x(0), height: 18, rx: 2, style: "fill:var(--asphalt)" }, svg);
+    el("line", { x1: x(0) + 4, x2: x(KM) - 4, y1: mid, y2: mid, style: "stroke:var(--paint);stroke-width:1;stroke-dasharray:6 8;opacity:.45" }, svg);
+    [...TICKS, KM].forEach(k => el("line", { x1: x(k), x2: x(k), y1: mid - 9, y2: mid + 9, style: `stroke:var(--paint);stroke-width:${k === KM ? 3 : SPLITS ? 2 : 1};opacity:${k === KM ? .9 : SPLITS ? .6 : .5}` }, svg));
     const km = kmAt(i, T);
     let label;
     if (km == null) label = "sin tiempo válido";
@@ -571,12 +636,12 @@ function renderRoad() {
       const stopped = retired(i) && T >= lastCpT(i);
       el("circle", { class: "dot", cx: x(km), cy: mid, r: 7, style: stopped ? `fill:var(--bg);stroke:${col(r)};stroke-width:3` : `fill:${col(r)};stroke:var(--bg);stroke-width:2.5` }, svg);
       if (stopped) label = retLabel(i);
-      else if (km >= 20) label = T > C.t[i] ? `en meta hace ${ms(T - C.t[i])}` : "cruzando la meta";
+      else if (km >= KM) label = T > C.t[i] ? `en meta hace ${ms(T - C.t[i])}` : "cruzando la meta";
       else if (ref && ref.i !== i && refKm != null) { const gap = refKm - km; label = `km ${km1(km)}, ${gap > 0.05 ? `${km1(gap)} km detrás` : gap < -0.05 ? `${km1(-gap)} km delante` : "a su altura"}`; }
       else label = `km ${km1(km)}`;
     }
     el("text", narrow ? { x: pad.l, y: mid + 28, class: "lbl", text: label } : { x: W - pad.r + 12, y: mid + 4, class: "lbl", text: label }, svg);
-    hover(svg, () => km == null ? null : `<div class="t">${esc(title(C.n[i]))}</div>` + row("A " + hms(T), `km ${km1(km)}`, col(r)) + [5, 10, 15].map((k, j) => row(`Paso km ${k}`, fmt(cpTimes(i)[j]))).join("") + row("Meta", retired(i) ? "retirado" : fmt(C.t[i])));
+    hover(svg, () => km == null ? null : `<div class="t">${esc(title(C.n[i]))}</div>` + row("A " + hms(T), `km ${km1(km)}`, col(r)) + (SPLITS ? [5, 10, 15].map((k, j) => row(`Paso km ${k}`, fmt(cpTimes(i)[j]))).join("") : "") + row("Meta", retired(i) ? "retirado" : fmt(C.t[i])));
   });
 }
 $("lanes").addEventListener("click", ev => { const b = ev.target.closest("[data-rm]"); if (b) remove(+b.dataset.rm); });
@@ -588,30 +653,38 @@ function renderTable() {
   const R = sel, ref = refRunner();
   if (!R.length) { $("cmp").innerHTML = ""; return; }
   const catTot = i => cntG[C.g[i] + "|" + C.s[i]];
+  const diff = (labels, idx) => ref && R.length > 1 ? [["g", `Diferencia con ${first(ref.i)}`], ...labels.map((l, j) => [l, i => { const a = cpTimes(i)[idx[j]], b = cpTimes(ref.i)[idx[j]]; return a && b ? [i === ref.i ? "–" : signed(a - b), null] : ["–", null]; }])] : [];
   const rows = [
     ["g", "Quién"],
     ["Categoría", i => [title(GCATS[C.g[i]]), null]],
-    ["Procedencia", i => [`${title(TOWNS[C.o[i]])} (${PROVS[C.p[i]]})`, null]],
-    ["Cajón de salida", i => [`${CAJ[i]} (salida ${CAJONES[CAJ[i] - 1].real})`, null]],
-    ["Cruzó la salida a las", i => [C.st[i] ? hms(C.st[i]) : "–", null]],
+    [RC.origin, i => [HAS_CAJ ? `${title(TOWNS[C.o[i]])} (${PROVS[C.p[i]]})` : title(TOWNS[C.o[i]]), null]],
+    ...(C.y ? [["Año de nacimiento", i => [String(C.y[i]), null]]] : []),
+    ...(HAS_CAJ ? [["Cajón de salida", i => [`${CAJ[i]} (salida ${CAJONES[CAJ[i] - 1].real})`, null]],
+      ["Cruzó la salida a las", i => [C.st[i] ? hms(C.st[i]) : "–", null]]] : []),
     ["g", "Resultado"],
+    ...(HAS_GUN ? [["Tiempo oficial (pistola)", i => [fmt(C.tg[i]), C.tg[i] || null]],
+      ["Tardó en cruzar la salida", i => [C.tg[i] ? ms(C.st[i]) : "–", null]]] : []),
     ["Tiempo neto", i => [valid(i) ? fmt(C.t[i]) : retired(i) ? retLabel(i).replace(/^r/, "R") : "–", C.t[i] || null]],
     ["Ritmo medio", i => [valid(i) ? ms(C.t[i] / KM) + " min/km" : "–", C.t[i] || null]],
-    ["Puesto en la general", i => [rankAll[i] ? `${n0(rankAll[i])} de ${n0(order.length)}` : "–", rankAll[i] || null]],
+    [HAS_GUN ? "Puesto en la general (neto)" : "Puesto en la general", i => [rankAll[i] ? `${n0(rankAll[i])} de ${n0(order.length)}` : "–", rankAll[i] || null]],
     ["Puesto por sexo", i => [rankSex[i] ? `${n0(rankSex[i])} de ${n0(cntSex[C.s[i]])}` : "–", null]],
     ["Puesto en su categoría", i => [rankCat[i] ? `${n0(rankCat[i])} de ${n0(catTot(i))}` : "–", null]],
-    ["Puesto en su cajón", i => [rankCaj[i] ? `${n0(rankCaj[i])} de ${n0(cntCaj[CAJ[i]])}` : "–", null]],
+    ...(HAS_CAJ ? [["Puesto en su cajón", i => [rankCaj[i] ? `${n0(rankCaj[i])} de ${n0(cntCaj[CAJ[i]])}` : "–", null]]] : []),
+    ...(HAS_GUN ? [["Puesto oficial (pistola)", i => [C.pos[i] ? `${n0(C.pos[i])} de ${n0(N)}` : "–", C.pos[i] || null]],
+      ["Puesto oficial en su categoría", i => [C.pc[i] ? `${n0(C.pc[i])} de ${n0(catTot(i))}` : "–", null]]] : []),
     ["De la general, llegó detrás", i => [rankAll[i] ? pct(better(rankAll[i], order.length)) : "–", rankAll[i] ? -better(rankAll[i], order.length) : null]],
+    ...(!SPLITS ? diff(["Meta"], [3]) : [
     ["g", refMode === "caj" ? "Pasos (y puesto en ese punto dentro de su cajón)" : "Pasos (y puesto en ese punto)"],
     ...CP.map((k, j) => [`Km ${[5, 10, 15][j]}`, i => [C[k][i] ? `${hms(C[k][i])}${ranksOf(i)[j] ? ` (${n0(ranksOf(i)[j])}º)` : ""}` : "–", valid(i) && C[k][i] || null]]),
     ["Meta", i => [valid(i) ? `${hms(C.t[i])} (${n0(ranksOf(i)[3])}º)` : "–", C.t[i] || null]],
     ["g", "Paso estimado por los altos"],
     ...ALTOS.map(a => [`${a.n} (km ${km1(a.km)})`, i => { const t = timeAtKm(i, a.km); return t ? [hms(t), t] : ["–", null]; }]),
-    ...(ref && R.length > 1 ? [["g", `Diferencia con ${first(ref.i)}`], ...["Km 5", "Km 10", "Km 15", "Meta"].map((l, j) => [l, i => { const a = cpTimes(i)[j], b = cpTimes(ref.i)[j]; return a && b ? [i === ref.i ? "–" : signed(a - b), null] : ["–", null]; }])] : []),
+    ...diff(["Km 5", "Km 10", "Km 15", "Meta"], [0, 1, 2, 3]),
     ["g", "Ritmo por tramo"],
     ...["Salida a km 5", "Km 5 a 10", "Km 10 a 15", "Km 15 a meta"].map((l, j) => [l, i => { const s = segs(i); return s ? [ms(s[j] / 5) + " min/km", s[j]] : ["–", null]; }]),
     ["Segunda mitad frente a la primera", i => { if (!valid(i) || !C.t10[i]) return ["–", null]; const d = C.t[i] - 2 * C.t10[i]; return [`${signed(d)} (${d > 0 ? "+" : d < 0 ? "−" : ""}${pct(Math.abs(d) / C.t10[i], 1)})`, d]; }],
     ["Puestos ganados del km 5 a meta", i => { const rk = ranksOf(i); if (!rk[0] || !rk[3]) return ["–", null]; const g = rk[0] - rk[3]; return [`${g > 0 ? "+" : g < 0 ? "−" : ""}${n0(Math.abs(g))}`, -g]; }],
+    ]),
   ];
   let h = `<thead><tr><th scope="col"><span class="sr">Dato</span></th>${R.map(r => `<th scope="col"><span class="d num"><i class="sw" style="background:${col(r)}"></i>${C.d[r.i]}</span>${esc(first(r.i))}</th>`).join("")}</tr></thead><tbody>`;
   for (const [lab, f] of rows) {
@@ -626,6 +699,7 @@ function renderTable() {
 // ---------- ritmo por tramo ----------
 const SEGX = ["Salida a km 5", "Km 5 a 10", "Km 10 a 15", "Km 15 a meta"], SEGS = ["0–5", "5–10", "10–15", "15–20"];
 function renderPace() {
+  if (!SPLITS) return;
   const host = $("pace"), W = widthOf(host), H = 300, m = { l: 48, r: 84, t: 22, b: 34 };
   const svg = svgIn(host, W, H + (W < 620 ? 34 : 18)), rel = paceMode === "rel";
   const val = i => { const s = segs(i); return s && s.map(v => rel ? v / (C.t[i] / 4) - 1 : v / 5); };
@@ -667,7 +741,7 @@ function gainMedian(g) {   // mediana de puestos ganados en cada tramo (km 5-10,
 const gainsOf = i => { if (!valid(i)) return null; const r = ranksOf(i); return [0, 1, 2].map(k => r[k] && r[k + 1] ? r[k] - r[k + 1] : null); };
 const GX = ["Km 5 a 10", "Km 10 a 15", "Km 15 a meta"];
 function renderGains() {
-  const host = $("gain"); if (!sel.length) { host.innerHTML = ""; return; }
+  const host = $("gain"); if (!sel.length || !SPLITS) { host.innerHTML = ""; return; }
   const W = widthOf(host), H = 300, m = { l: 56, r: 112, t: 22, b: 34 }, narrow = W < 620;
   const svg = svgIn(host, W, H + (narrow ? 34 : 18));
   const series = sel.map(r => ({ r, v: gainsOf(r.i) })).filter(s => s.v && s.v.some(v => v != null));
@@ -702,7 +776,7 @@ function renderGains() {
 // ---------- segunda mitad frente a la primera ----------
 const fadeOf = i => valid(i) && C.t10[i] ? (C.t[i] - C.t10[i]) / C.t10[i] - 1 : null;   // km 10-meta frente a 0-10
 function renderFade() {
-  const host = $("fade"); if (!sel.length) { host.innerHTML = ""; return; }
+  const host = $("fade"); if (!sel.length || !SPLITS) { host.innerHTML = ""; return; }
   const cajs = refMode === "caj" ? [...new Set(sel.map(r => CAJ[r.i]))].sort((a, b) => a - b) : [];
   const pop = (cajs.length ? order.filter(i => cajs.includes(CAJ[i])) : order).map(fadeOf).filter(v => v != null);
   const n = pop.length, mean = pop.reduce((a, v) => a + v, 0) / n, sd = Math.sqrt(pop.reduce((a, v) => a + (v - mean) ** 2, 0) / n), med = median(pop);
@@ -745,6 +819,7 @@ function renderFade() {
 
 // ---------- retirados por tramo ----------
 function renderAb() {
+  if (!SPLITS) return;
   const host = $("ab"), W = widthOf(host), H = 210, m = { l: 8, r: 8, t: 26, b: 30 };
   const cajs = refMode === "caj" && sel.length ? [...new Set(sel.map(r => CAJ[r.i]))] : [];
   const segN = [0, 0, 0, 0]; let tot = 0;
@@ -803,7 +878,7 @@ function renderDist() {
 
 // ---------- cuestas ----------
 function renderClimbs() {
-  const host = $("climbs"); host.innerHTML = ""; if (!sel.length) return;
+  const host = $("climbs"); host.innerHTML = ""; if (!sel.length || !SPLITS) return;
   CLIMBS.forEach((c, ci) => {
     const [up, dn] = gainLoss(c.seg * 5, c.seg * 5 + 5);
     const box = document.createElement("div"); box.className = "climb";
@@ -844,7 +919,10 @@ function renderClimbs() {
 }
 
 // ---------- dirección y arranque ----------
-function writeHash() { const h = sel.map(r => C.d[r.i]).join(","); history.replaceState(null, "", h ? "#d=" + h : location.pathname + location.search); }
+function writeHash() {
+  const h = sel.map(r => C.d[r.i]).join(","), parts = [...(RACE !== "behobia" ? ["c=" + RACE] : []), ...(h ? ["d=" + h] : [])];
+  history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search);
+}
 const WIN = [order.find(i => C.s[i] === 0), order.find(i => C.s[i] === 1)];
 $("add-winners").innerHTML = `Añadir a quienes ganaron<small>${WIN.map(i => `${esc(title(C.n[i]))}, ${hms(C.t[i])}`).join(" · ")}</small>`;
 $("add-winners").onclick = () => { WIN.forEach(i => { if (!sel.some(r => r.i === i) && sel.length < MAX) { const used = new Set(sel.map(r => r.slot)); let slot = 0; while (used.has(slot)) slot++; sel.push({ i, slot }); } }); render(true); };
@@ -867,16 +945,22 @@ async function storyBlob() {
   g.fillStyle = K.bg; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
   if (sel.length === 1) { storyOne(g, K, W, P, font, text, fit, css(`--r${sel[0].slot + 1}`)); return new Promise(res => cv.toBlob(res, "image/png")); }
   let y = 330;
-  font(800, 104, true); text("Behobia –", P, y, K.ink); y += 96; text("San Sebastián 2026", P, y, K.ink);
+  font(800, 104, true); text(RC.story[0], P, y, K.ink); y += 96; text(RC.story[1], P, y, K.ink);
   y += 16; font(400, 34); wrap(roadCaption(ref), W - 2 * P, 3).forEach(l => { y += 48; text(l, P, y, K.ink2); });
   // perfil con los corredores
-  const X = k => P + k / 20 * (W - 2 * P), pTop = y + 90, pBase = y + 330, EY = e => pBase - e / 90 * (pBase - pTop);
-  g.fillStyle = K.asphalt; g.beginPath(); g.moveTo(X(0), pBase); for (let k = 0; k <= 200; k++) g.lineTo(X(k / 10), EY(PROFILE[k])); g.lineTo(X(20), pBase); g.closePath(); g.fill();
-  g.strokeStyle = K.paint; g.globalAlpha = .6; g.lineWidth = 3; [5, 10, 15].forEach(k => { g.beginPath(); g.moveTo(X(k), EY(elevAt(k))); g.lineTo(X(k), pBase); g.stroke(); }); g.globalAlpha = 1;
+  const flat = !PROFILE.length, X = k => P + k / KM * (W - 2 * P), pTop = y + 90, pBase = y + (flat ? 200 : 330), EY = e => pBase - e / 90 * (pBase - pTop);
+  const DY = km => flat ? pBase - 60 : EY(elevAt(km));
+  if (flat) {   // sin perfil: la carretera en plano, con una marca por km
+    g.fillStyle = K.asphalt; g.fillRect(X(0), pBase - 100, X(KM) - X(0), 80);
+    g.strokeStyle = K.paint; g.globalAlpha = .5; g.lineWidth = 2; TICKS.forEach(k => { g.beginPath(); g.moveTo(X(k), pBase - 100); g.lineTo(X(k), pBase - 20); g.stroke(); }); g.globalAlpha = 1;
+  } else {
+    g.fillStyle = K.asphalt; g.beginPath(); g.moveTo(X(0), pBase); for (let k = 0; k <= 200; k++) g.lineTo(X(k / 10), EY(PROFILE[k])); g.lineTo(X(KM), pBase); g.closePath(); g.fill();
+    g.strokeStyle = K.paint; g.globalAlpha = .6; g.lineWidth = 3; TICKS.forEach(k => { g.beginPath(); g.moveTo(X(k), EY(elevAt(k))); g.lineTo(X(k), pBase); g.stroke(); }); g.globalAlpha = 1;
+  }
   font(650, 26); ALTOS.forEach(a => text(a.n, X(a.km), EY(elevAt(a.km)) - 26, K.ink, "center"));
-  [...sel].sort((a, b) => b.slot - a.slot).forEach(r => { const km = kmAt(r.i, T); if (km == null) return; g.fillStyle = css(`--r${r.slot + 1}`); g.strokeStyle = K.bg; g.lineWidth = 4; g.beginPath(); g.arc(X(km), EY(elevAt(km)), 16, 0, Math.PI * 2); g.fill(); g.stroke(); });
-  font(500, 26); text("Behobia", X(0), pBase + 40, K.ink2); text("Donostia", X(20), pBase + 40, K.ink2, "right");
-  ["km 5", "km 10", "km 15"].forEach((l, k) => text(l, X(5 * (k + 1)), pBase + 40, K.ink3, "center"));
+  [...sel].sort((a, b) => b.slot - a.slot).forEach(r => { const km = kmAt(r.i, T); if (km == null) return; g.fillStyle = css(`--r${r.slot + 1}`); g.strokeStyle = K.bg; g.lineWidth = 4; g.beginPath(); g.arc(X(km), DY(km), 16, 0, Math.PI * 2); g.fill(); g.stroke(); });
+  font(500, 26); text(RC.from, X(0), pBase + 40, K.ink2); text(RC.to, X(KM), pBase + 40, K.ink2, "right");
+  (SPLITS ? TICKS : TICKS.filter(k => k % 2 === 0)).forEach(k => text("km " + k, X(k), pBase + 40, K.ink3, "center"));
   // corredores
   y = pBase + 110; const bottom = 1600, rowH = Math.min(190, (bottom - y) / Math.max(1, sel.length)), roomy = rowH >= 150;
   for (const r of sel) {
@@ -887,14 +971,14 @@ async function storyBlob() {
     font(650, 38); text(fit(title(C.n[i]), W - 2 * P - 44 - tw - 24), P + 44, y, K.ink);
     const st = CLIMBS.map((cl, ci) => climbStats(i, ci));
     const sg = v => `${v >= 0 ? "+" : "−"}${Math.round(Math.abs(v))}`;
-    const l2 = valid(i) ? `Puesto ${n0(rankAll[i])} · cajón ${CAJ[i]} · ${ms(C.t[i] / KM)} min/km${roomy ? "" : st[0] ? ` · Miracruz ${sg(st[2].d)} s/km` : ""}` : retired(i) ? retLabel(i).replace(/^r/, "R") + (lastCpT(i) ? ` (pasó a ${hms(lastCpT(i))})` : "") : "Sin tiempo válido";
+    const l2 = valid(i) ? `Puesto ${n0(rankAll[i])} · ${HAS_CAJ ? `cajón ${CAJ[i]}` : title(GCATS[C.g[i]])} · ${ms(C.t[i] / KM)} min/km${roomy ? "" : st[0] ? ` · Miracruz ${sg(st[2].d)} s/km` : ""}` : retired(i) ? retLabel(i).replace(/^r/, "R") + (lastCpT(i) ? ` (pasó a ${hms(lastCpT(i))})` : "") : "Sin tiempo válido";
     font(400, 28); text(fit(l2, W - 2 * P - 44), P + 44, y + 42, K.ink2);
     if (roomy && st[0]) text(fit(`Cuestas: ${["Gaintx.", "Kaputx.", "Miracruz"].map((n, ci) => `${n} ${sg(st[ci].d)}`).join(" · ")} s/km`, W - 2 * P - 44), P + 44, y + 82, K.ink2);
     y += rowH;
   }
   const fy = Math.min(1650, y + 10); g.fillStyle = K.rule; g.fillRect(P, fy - 66, W - 2 * P, 2);
   font(500, 28); text("davidgargonza.github.io/behobia-dashboard", P, fy, K.ink);
-  font(400, 22); text("Tiempo neto · cuestas: s/km frente a su ritmo hasta la cuesta · clasificación oficial", P, fy + 36, K.ink3);
+  font(400, 22); text(SPLITS ? "Tiempo neto · cuestas: s/km frente a su ritmo hasta la cuesta · clasificación oficial" : "Tiempo neto · ritmo medio constante, sin pasos intermedios · clasificación oficial", P, fy + 36, K.ink3);
   return new Promise(res => cv.toBlob(res, "image/png"));
 }
 // ficha de un solo corredor: lo más importante de su carrera en una pantalla
@@ -903,10 +987,10 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   const rule = y => { g.fillStyle = K.rule; g.fillRect(P, y, W - 2 * P, 2); };
   const label = (t, y) => { font(650, 30, true); text(t, P, y, K.ink); };
   // cabecera
-  font(600, 30, true); text("Behobia – San Sebastián 2026", P, 290, K.ink2);
+  font(600, 30, true); text(RC.storyHead, P, 290, K.ink2);
   g.fillStyle = c; g.fillRect(P, 318, 30, 30);
   font(800, 64, true); text(fit(title(C.n[i]), W - 2 * P - 46), P + 46, 350, K.ink);
-  font(400, 28); text(fit(`Dorsal ${C.d[i]} · ${title(GCATS[C.g[i]])} · ${title(TOWNS[C.o[i]])} · cajón ${CAJ[i]}`, W - 2 * P), P, 396, K.ink2);
+  font(400, 28); text(fit(`Dorsal ${C.d[i]} · ${title(GCATS[C.g[i]])} · ${title(TOWNS[C.o[i]])}${HAS_CAJ ? ` · cajón ${CAJ[i]}` : ""}`, W - 2 * P), P, 396, K.ink2);
   if (!ok && retired(i)) {   // ficha de retirado: hasta dónde llegó
     font(800, 150, true); text("Retirado", P - 4, 580, K.ink);
     font(400, 32); text(lastCp(i) ? `Último paso registrado: km ${lastCp(i)}, a ${hms(lastCpT(i))}` : "Cruzó la salida pero no llegó al km 5", P, 640, K.ink2);
@@ -925,7 +1009,7 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   }
   if (!ok) { font(700, 120, true); text("Sin tiempo válido", P, 600, K.ink); font(400, 28); text("No figura con tiempo en la clasificación oficial.", P, 650, K.ink2); return footer(1650); }
   // tiempo y puestos
-  const stats = [[n0(rankAll[i]), `de ${n0(order.length)}, general`], [n0(rankSex[i]), `de ${n0(cntSex[C.s[i]])}, ${C.s[i] ? "mujeres" : "hombres"}`], [n0(rankCat[i]), `de ${n0(catTot)}, ${title(GCATS[C.g[i]])}`], [n0(rankCaj[i]), `de ${n0(cntCaj[CAJ[i]])}, cajón ${CAJ[i]}`]];
+  const stats = [[n0(rankAll[i]), `de ${n0(order.length)}, general`], [n0(rankSex[i]), `de ${n0(cntSex[C.s[i]])}, ${C.s[i] ? "mujeres" : "hombres"}`], [n0(rankCat[i]), `de ${n0(catTot)}, ${title(GCATS[C.g[i]])}`], ...(HAS_CAJ ? [[n0(rankCaj[i]), `de ${n0(cntCaj[CAJ[i]])}, cajón ${CAJ[i]}`]] : [])];
   const rowW = ([v, l]) => { font(750, 46, true); const a = g.measureText(v + "º").width; font(400, 24); return a + 12 + g.measureText(l).width; };
   const need = Math.max(...stats.map(rowW));
   let tsz = 190, tw; do { font(800, tsz, true); tw = g.measureText(hms(C.t[i])).width; if (P + tw + 40 + need <= W - P) break; tsz -= 6; } while (tsz > 120);
@@ -935,6 +1019,24 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   stats.forEach(([v, l], k) => {
     const yy = 452 + k * 52; font(750, 46, true); text(v + "º", sx, yy, K.ink); const vw = g.measureText(v + "º").width; font(400, 24); text(fit(l, W - P - sx - vw - 12), sx + vw + 12, yy, K.ink2);
   });
+  if (!SPLITS) {   // sin pasos intermedios: resultado oficial y dónde queda entre todos y en su categoría
+    rule(684); label("Clasificación oficial", 730);
+    [["Tiempo oficial", HAS_GUN ? hms(C.tg[i]) : "–"], ["Tiempo neto", hms(C.t[i])], ["Hasta cruzar la salida", HAS_GUN ? ms(C.st[i]) : "–"], ["Puesto oficial", C.pos[i] ? n0(C.pos[i]) + "º" : "–"]]
+      .forEach(([l, v], k) => { const x = P + k * (W - 2 * P) / 4; font(400, 22); text(l, x, 776, K.ink3); font(650, 40, true); text(v, x, 822, K.ink); });
+    const hist = (pop, rk, y0, head) => {
+      rule(y0); label(head, y0 + 46); font(400, 20); text(`llegó por delante del ${(v => pct(v, v > .99 && v < 1 ? 1 : 0))(better(rk, pop.length))}`, W - P, y0 + 46, K.ink3, "right");
+      const ts = pop.map(j => C.t[j]), B = pop.length > 1000 ? 60 : 120, lo = Math.floor(Math.min(ts[0], C.t[i]) / 600) * 600, hi = Math.ceil(Math.max(ts[Math.floor(ts.length * .995)], C.t[i]) / 600) * 600, nb = Math.ceil((hi - lo) / B), cnt = new Array(nb).fill(0);
+      for (const t of ts) { const b = Math.floor((t - lo) / B); if (b >= 0 && b < nb) cnt[b]++; }
+      const hx = t => P + (t - lo) / (hi - lo) * (W - 2 * P), hTop = y0 + 80, hBase = y0 + 260, mx = Math.max(...cnt);
+      g.fillStyle = K.ink3; g.globalAlpha = .35; g.beginPath(); g.moveTo(hx(lo), hBase); cnt.forEach((v, b) => g.lineTo(hx(lo + (b + .5) * B), hBase - v / mx * (hBase - hTop))); g.lineTo(hx(hi), hBase); g.closePath(); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = c; g.fillRect(hx(C.t[i]) - 2, hTop - 6, 4, hBase - hTop + 6);
+      font(400, 20); for (let t = Math.ceil(lo / 900) * 900; t <= hi; t += 900) text(hm(t), hx(t), hBase + 28, K.ink3, "center");
+    };
+    hist(order, rankAll[i], 880, "Entre todos los que llegaron");
+    const catPop = order.filter(j => C.g[j] === C.g[i] && C.s[j] === C.s[i]);
+    hist(catPop, rankCat[i], 1230, `Entre ${n0(catPop.length)} de ${title(GCATS[C.g[i]])}`);
+    return footer(1666);
+  }
   // perfil con su ritmo por tramo y su paso estimado por los altos
   rule(684);
   const X = k => P + k / 20 * (W - 2 * P), pTop = 770, pBase = 930, EY = e => pBase - e / 90 * (pBase - pTop);
@@ -974,12 +1076,12 @@ function storyOne(g, K, W, P, font, text, fit, c) {
   g.fillStyle = K.ink3; g.globalAlpha = .35; g.beginPath(); g.moveTo(hx(lo), hBase); cnt.forEach((v, b) => g.lineTo(hx(lo + (b + .5) * B), hBase - v / mx * (hBase - hTop))); g.lineTo(hx(hi), hBase); g.closePath(); g.fill(); g.globalAlpha = 1;
   g.fillStyle = c; g.fillRect(hx(C.t[i]) - 2, hTop - 6, 4, hBase - hTop + 6);
   footer(1666);
-  function footer(y) { font(500, 24); text("davidgargonza.github.io/behobia-dashboard", P, y, K.ink); font(400, 20); text("Tiempo neto · clasificación oficial, 8/11/2026", W - P, y, K.ink3, "right"); }
+  function footer(y) { font(500, 24); text("davidgargonza.github.io/behobia-dashboard", P, y, K.ink); font(400, 20); text("Tiempo neto · " + RC.src, W - P, y, K.ink3, "right"); }
 }
 $("share-ig").onclick = async () => {
   const btn = $("share-ig"), msg = $("save-msg"); btn.disabled = true; msg.textContent = "Preparando la imagen…";
   try {
-    const blob = await storyBlob(), file = new File([blob], `behobia-2026-historia-${sel.map(r => C.d[r.i]).join("-")}.png`, { type: "image/png" });
+    const blob = await storyBlob(), file = new File([blob], `${RC.slug}-historia-${sel.map(r => C.d[r.i]).join("-")}.png`, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); msg.textContent = ""; btn.disabled = false; return; }
       catch (e) { if (e.name === "AbortError") { msg.textContent = ""; btn.disabled = false; return; } }
@@ -998,7 +1100,7 @@ $("copy-link").onclick = async () => {
   setTimeout(() => msg.textContent = "", 5000);
 };
 (function init() {
-  const p = new URLSearchParams(location.hash.slice(1)), v = p.get("d") || p.get("dorsal") || "";
+  const p = HP, v = p.get("d") || p.get("dorsal") || "";
   const byD = new Map(); for (let i = 0; i < N; i++) byD.set(C.d[i], i);
   v.split(",").map(Number).filter(Boolean).slice(0, MAX).forEach(d => { const i = byD.get(d); if (i !== undefined && !sel.some(r => r.i === i)) sel.push({ i, slot: sel.length }); });
   render(true);
