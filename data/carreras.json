@@ -80,6 +80,72 @@
     "Los cajones de salida eran voluntarios y la clasificación no dice desde cuál salió cada uno. En su lugar, se agrupa a cada corredor por lo que tardó en cruzar la alfombra de salida tras el pistoletazo (tiempo oficial menos neto), en tramos de 20 s: de 0 a 19 s, de 20 a 39 s, y así hasta los 2:48 del último en cruzarla. El último tramo solo tiene 6 personas.",
     "El club es el que figura en la clasificación; «Independiente» si no corre con ninguno. Las categorías (Senior y Máster A, B y C) son las de la organización."
    ]
+  },
+  {
+   "id": "alcorcon-10k",
+   "path": "alcorcon-10k/",
+   "datos": "alcorcon10k.json",
+   "boton": "Alcorcón 10K · 12 dic",
+   "titulo": "San Silvestre de Alcorcón 2026 · 10 km · Compara tiempos",
+   "h1": "San Silvestre de Alcorcón 2026 · 10 km",
+   "sub": "12 de diciembre, corredor a corredor",
+   "intro": "Busca a quien quieras por nombre, dorsal o club y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto. No hay pasos intermedios, así que se supone que cada uno llevó su ritmo medio toda la carrera.",
+   "buscar": "Nombre, apellidos, dorsal o club",
+   "og_title": "San Silvestre de Alcorcón 2026 · 10 km · Compara corredores",
+   "og_description": "Tiempos, puestos y cómo quedó cada uno entre los que salieron a la vez. 699 llegados.",
+   "og_alt": "Distribución de tiempos del 10 km de la San Silvestre de Alcorcón según cuándo cruzó cada corredor la salida",
+   "description": "Compara hasta seis corredores del 10 km de la San Silvestre de Alcorcón 2026: tiempos, puestos y cómo quedó cada uno entre los que salieron a la vez.",
+   "from": "Salida",
+   "to": "Meta",
+   "origin": "Club",
+   "slug": "alcorcon-10k-2026",
+   "story": [
+    "San Silvestre de",
+    "Alcorcón 2026 · 10 km"
+   ],
+   "storyHead": "San Silvestre de Alcorcón 2026 · 10 km",
+   "src": "clasificación oficial, 12/12/2026",
+   "note": "10 km por Alcorcón. Sin pasos intermedios: cada punto avanza a su ritmo medio.",
+   "pie": [
+    "Datos de la clasificación oficial publicada en atletismomadrid.com el 12 de diciembre de 2026 (copia en el repositorio): 699 llegados a meta en el 10 km, 535 hombres y 164 mujeres. El mismo PDF trae el 5 km, que tiene su propia página.",
+    "La clasificación oficial ordena por tiempo de pistola. Aquí los puestos se cuentan por tiempo neto, como en el resto de la página; el puesto oficial aparece aparte en la tabla.",
+    "El cronometraje no tiene pasos intermedios, así que en «Dónde iba cada uno» cada corredor avanza a su ritmo medio de principio a fin. Por eso no hay ritmo por tramo, puestos ganados por tramo ni comparación entre mitades.",
+    "La clasificación no dice desde qué cajón salió cada uno. En su lugar, se agrupa a cada corredor por lo que tardó en cruzar la alfombra de salida tras el pistoletazo (tiempo oficial menos neto), en tramos de 20 s: de 0 a 19 s, de 20 a 39 s, y así hasta los 2:30 del último en cruzarla. El último tramo solo tiene 2 personas.",
+    "El club es el que figura en la clasificación; «Independiente» si no corre con ninguno. Las categorías (Senior y Veterano A y B) son las de la organización."
+   ]
+  },
+  {
+   "id": "alcorcon-5k",
+   "path": "alcorcon-5k/",
+   "datos": "alcorcon5k.json",
+   "boton": "Alcorcón 5K · 12 dic",
+   "titulo": "San Silvestre de Alcorcón 2026 · 5 km · Compara tiempos",
+   "h1": "San Silvestre de Alcorcón 2026 · 5 km",
+   "sub": "12 de diciembre, corredor a corredor",
+   "intro": "Busca a quien quieras por nombre, dorsal o club y añádelo a la comparación, hasta seis personas. Todo se calcula con tiempo neto. No hay pasos intermedios, así que se supone que cada uno llevó su ritmo medio toda la carrera.",
+   "buscar": "Nombre, apellidos, dorsal o club",
+   "og_title": "San Silvestre de Alcorcón 2026 · 5 km · Compara corredores",
+   "og_description": "Tiempos, puestos y cómo quedó cada uno entre los que salieron a la vez. 404 llegados.",
+   "og_alt": "Distribución de tiempos del 5 km de la San Silvestre de Alcorcón según cuándo cruzó cada corredor la salida",
+   "description": "Compara hasta seis corredores del 5 km de la San Silvestre de Alcorcón 2026: tiempos, puestos y cómo quedó cada uno entre los que salieron a la vez.",
+   "from": "Salida",
+   "to": "Meta",
+   "origin": "Club",
+   "slug": "alcorcon-5k-2026",
+   "story": [
+    "San Silvestre de",
+    "Alcorcón 2026 · 5 km"
+   ],
+   "storyHead": "San Silvestre de Alcorcón 2026 · 5 km",
+   "src": "clasificación oficial, 12/12/2026",
+   "note": "5 km por Alcorcón. Sin pasos intermedios: cada punto avanza a su ritmo medio.",
+   "pie": [
+    "Datos de la clasificación oficial publicada en atletismomadrid.com el 12 de diciembre de 2026 (copia en el repositorio): 404 llegados a meta en el 5 km, 183 hombres y 221 mujeres. El mismo PDF trae el 10 km, que tiene su propia página.",
+    "La clasificación oficial ordena por tiempo de pistola. Aquí los puestos se cuentan por tiempo neto, como en el resto de la página; el puesto oficial aparece aparte en la tabla.",
+    "El cronometraje no tiene pasos intermedios, así que en «Dónde iba cada uno» cada corredor avanza a su ritmo medio de principio a fin. Por eso no hay ritmo por tramo, puestos ganados por tramo ni comparación entre mitades.",
+    "La clasificación no dice desde qué cajón salió cada uno. En su lugar, se agrupa a cada corredor por lo que tardó en cruzar la alfombra de salida tras el pistoletazo (tiempo oficial menos neto), en tramos de 20 s: de 0 a 19 s, de 20 a 39 s, y así hasta 2:39. Después solo cruzó una persona más, a los 3:20, sola en su tramo.",
+    "El club es el que figura en la clasificación; «Independiente» si no corre con ninguno. En el 5 km solo hay categoría absoluta, masculina y femenina."
+   ]
   }
  ]
 }

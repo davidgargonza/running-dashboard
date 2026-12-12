@@ -83,6 +83,8 @@ def generica(c):
         rows = []
         for k, tr in enumerate(D["cajones"]):
             v = sorted(t for t, cj in zip(C["t"], C["cj"]) if cj == k + 1 and t > 0)
+            if not v:   # tramo en que no salió nadie
+                continue
             q = lambda p: v[round(p * (len(v) - 1))]   # como en la página: cuantil por posición, mediana exacta
             med = (v[len(v) // 2] + v[(len(v) - 1) // 2]) / 2
             rows.append((tr, len(v), q(.1), q(.25), int(med + .5), q(.75), q(.9)))
@@ -107,7 +109,9 @@ def generica(c):
         X0, X1, TOP, BASE = 64, 1136, 290, 560; x = lambda t: X0 + (t - lo) / (hi - lo) * (X1 - X0); y = lambda v: BASE - v / max(cnt) * (BASE - TOP)
         svg = f'<path d="M{X0},{BASE} ' + " ".join(f"L{x(lo + b * 60 + 30):.1f},{y(v):.1f}" for b, v in enumerate(cnt)) + f' L{X1},{BASE} Z" fill="#2B2E32"/>'
         svg += "".join(f'<text x="{x(t):.1f}" y="{BASE + 34}" class="ax" text-anchor="middle">{ms(t)}</text>' for t in range(lo, hi + 1, 900))
-    return out + f'<svg width="1200" height="630" viewBox="0 0 1200 630">{svg}</svg></body></html>'
+    fit = ("<script>document.fonts.ready.then(() => { const h = document.querySelector('h1'); h.style.whiteSpace = 'nowrap';"   # título en una línea
+           " for (let s = 92; h.scrollWidth > 1072 && s > 48; ) h.style.fontSize = --s + 'px'; });</script>")
+    return out + f'<svg width="1200" height="630" viewBox="0 0 1200 630">{svg}</svg>{fit}</body></html>'
 
 (ROOT / "build").mkdir(exist_ok=True)
 for c in CFG["carreras"]:

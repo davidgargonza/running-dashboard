@@ -888,9 +888,9 @@ function renderDist() {
 // ---------- entre los que salieron a la vez (tramos de GRP s) ----------
 function renderStart() {
   if (!GRP) return;
-  const host = $("start"), W = widthOf(host), narrow = W < 620, S = grpStats(), big = S.filter(s => s.n >= 30), a = big[0], z = big[big.length - 1];
+  const host = $("start"), W = widthOf(host), narrow = W < 620, S = grpStats().filter(s => s.n), big = S.filter(s => s.n >= 30), a = big[0], z = big[big.length - 1];   // sin los tramos en que no salió nadie
   const sels = sel.filter(r => valid(r.i)), mine = new Set(sels.map(r => CAJ[r.i]));
-  $("start-lead").textContent = `Cada fila junta a quienes cruzaron la alfombra de salida en el mismo tramo de ${GRP} s tras el pistoletazo. Como el cajón lo elegía cada uno, el orden de salida ya separa por nivel: la mediana pasa de ${ms(a.med)} entre los que salieron en los primeros ${GRP} s a ${ms(z.med)} entre los que tardaron de ${ms(z.lo)} a ${ms(z.hi)}. La caja va del 25 % al 75 % de cada tramo, la línea fina del 10 % al 90 %, y la raya es la mediana.` + (sels.length ? " Cada punto es una persona de la comparación, en la fila de su tramo." : "");
+  $("start-lead").textContent = `Cada fila junta a quienes cruzaron la alfombra de salida en el mismo tramo de ${GRP} s tras el pistoletazo. El orden de salida ya separa por nivel: la mediana pasa de ${ms(a.med)} entre los que salieron en los primeros ${GRP} s a ${ms(z.med)} entre los que tardaron de ${ms(z.lo)} a ${ms(z.hi)}. La caja va del 25 % al 75 % de cada tramo, la línea fina del 10 % al 90 %, y la raya es la mediana.` + (sels.length ? " Cada punto es una persona de la comparación, en la fila de su tramo." : "");
   const lab = narrow ? 0 : 170, right = narrow ? 26 : 130, rowH = narrow ? 50 : 34, top = 6, axisH = 26;
   const vals = S.flatMap(s => [s.p10, s.p90]).concat(sels.map(r => C.t[r.i])), step = narrow ? 900 : 300;
   const lo = Math.floor(Math.min(...vals) / 300) * 300, hi = Math.ceil(Math.max(...vals) / 300) * 300;
@@ -914,7 +914,7 @@ function renderStart() {
     hover(hit, () => `<div class="t">Cruzaron la salida de ${grpSpan(s.g)}</div>` + row("Personas", n0(s.n)) + row("El más rápido", hms(s.best)) + row("El 25 % bajó de", hms(s.p25)) + row("Mediana", hms(s.med)) + row("El 75 % bajó de", hms(s.p75))
       + here.map(r => row(first(r.i), `${hms(C.t[r.i])} · ${n0(rankCaj[r.i])}º`, col(r))).join(""));
   });
-  $("start-keys").innerHTML = sels.map(r => { const i = r.i, st = S[CAJ[i] - 1], d = C.t[i] - st.med;
+  $("start-keys").innerHTML = sels.map(r => { const i = r.i, st = grpStats()[CAJ[i] - 1], d = C.t[i] - st.med;
     return `<span><i style="background:${col(r)}"></i>${esc(first(i))}: salió a +${ms(C.st[i])}, ${n0(rankCaj[i])}º de ${n0(st.n)} en su tramo, ${d < 0 ? ms(d) + " más rápido" : d > 0 ? ms(d) + " más lento" : "igual"} que su mediana</span>`; }).join("");
 }
 
