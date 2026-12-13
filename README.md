@@ -44,7 +44,7 @@ python3 -I scripts/build_og.py && node scripts/screenshot_og.js   # site/<ruta>/
 
 Los totales de la Behobia son los que muestra oficial.php en «Número total de resultados». Después, copia el contenido de `site/` a la rama `gh-pages`.
 
-Para añadir una carrera: deja sus datos en `data/` con el mismo formato (si es un PDF de atletismomadrid.com, con los dos scripts de arriba; si trae una categoría nueva, añádela a `CAT` en `build_atletismomadrid.py`), añade su entrada a `data/carreras.json` y regenera. Su miniatura será la genérica (la distribución por tramo de salida si los hay; si no, cuántos llegaron en cada minuto).
+Para añadir una carrera: deja sus datos en `data/` con el mismo formato, añade su entrada a `data/carreras.json` y regenera. Si la clasificación es un PDF de atletismomadrid.com, los dos scripts de arriba la dejan en ese formato; una categoría que aún no conozcan se añade a `CAT` en `build_atletismomadrid.py`. Su miniatura será la genérica (la distribución por tramo de salida si los hay; si no, cuántos llegaron en cada minuto).
 
 Tipografía: Archivo (SIL Open Font License), incrustada en el HTML desde `src/fonts/`.
 
